@@ -800,3 +800,16 @@ html { scroll-behavior: smooth; }
 .s-logos.pied li:nth-child(3) img { height: 28px; }
 .s-logos.pied li:nth-child(4) img { height: 52px; }
 .s-logos { gap: 34px; }
+
+/* photographies */
+.s-etape-img.photo { padding: 0; position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: var(--bleu-c); }
+.s-etape-img.photo > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.s-incrust { position: absolute; left: 16px; bottom: 16px; width: 44%; background: #fff; border-radius: 22px; padding: 8px; box-shadow: 0 16px 36px rgba(10,37,64,.28); }
+.s-etape.inverse .s-incrust { left: auto; right: 16px; }
+.s-banniere { position: relative; margin: 30px 0 0; border-radius: 30px; overflow: hidden; height: 300px; }
+.s-banniere img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; display: block; }
+.s-banniere figcaption { position: absolute; left: 20px; bottom: 20px; max-width: 360px; background: rgba(255,255,255,.94); border-radius: 18px; padding: 14px 18px; font-size: .9rem; color: var(--doux); box-shadow: 0 12px 28px rgba(10,37,64,.2); }
+.s-banniere figcaption b { display: block; color: var(--nuit); font-size: 1rem; }
+.s-bento { margin-top: 16px; }
+.s-final-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: .28; mix-blend-mode: luminosity; }
+@media (max-width: 960px) { .s-banniere { height: 240px; } .s-banniere figcaption { right: 20px; max-width: none; } }

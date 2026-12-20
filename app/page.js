@@ -120,7 +120,7 @@ export default async function Accueil() {
             <div className="s-etapes">
               <div className="s-etape" data-reveal>
                 <div className="s-etape-txt"><span className="s-num">1</span><h3>Je mesure et je saisis</h3><p>Au repos, avec un tensiomètre de bras. Je note la tension, le pouls et si j'ai pris mon traitement, en moins de deux minutes.</p></div>
-                <div className="s-etape-img rev"><IlluMesure /></div>
+                <div className="s-etape-img photo rev"><img src="/img/photos/mesure-domicile.webp" alt="Une personne mesure sa tension à domicile avec un tensiomètre de bras" loading="lazy" /><div className="s-incrust"><IlluMesure /></div></div>
               </div>
               <div className="s-etape inverse" data-reveal>
                 <div className="s-etape-txt"><span className="s-num">2</span><h3>Je comprends où j'en suis</h3><p>Vert, orange ou rouge : un message clair me dit quoi faire tout de suite. Ma courbe montre la tendance, pas seulement un chiffre.</p></div>
@@ -128,7 +128,7 @@ export default async function Accueil() {
               </div>
               <div className="s-etape" data-reveal>
                 <div className="s-etape-txt"><span className="s-num">3</span><h3>Mon médecin agit</h3><p>Il repère d'abord les patients qui ont besoin d'une action, m'envoie des conseils et règle mes seuils d'alerte.</p></div>
-                <div className="s-etape-img rev"><IlluMedecin /></div>
+                <div className="s-etape-img photo rev"><img src="/img/photos/consultation.webp" alt="Un médecin mesure la tension d'un patient avec un brassard" loading="lazy" /><div className="s-incrust"><IlluMedecin /></div></div>
               </div>
             </div>
           </div>
@@ -154,6 +154,10 @@ export default async function Accueil() {
             <div className="sur-titre">Bien mesurer</div>
             <h2 data-reveal>Six habitudes pour une mesure fiable</h2>
             <p className="doux s-intro" data-reveal>L'application affiche ce protocole à chaque saisie. Une bonne mesure vaut mieux que dix mesures faussées.</p>
+            <figure className="s-banniere rev" data-reveal>
+              <img src="/img/photos/brassard.webp" alt="Brassard de tensiomètre posé sur une table" loading="lazy" />
+              <figcaption><b>Le bon brassard</b>Il doit correspondre à votre tour de bras : lisez l'indication portée sur le brassard avant la première mesure.</figcaption>
+            </figure>
             <div className="s-bento" data-reveal>
               {CONSEILS_MESURE.map(([g, p, d], i) => (
                 <div key={g} className={`s-bento-c rev${i === 2 ? " accent" : ""}`} style={{ "--i": i }}>
@@ -280,6 +284,7 @@ export default async function Accueil() {
 
         {/* 13. Appel final */}
         <section className="s-final">
+          <img className="s-final-photo" src="/img/photos/patient-medecin.webp" alt="" aria-hidden="true" loading="lazy" />
           <EcgFond />
           <div className="site-conteneur" data-reveal>
             <h2>Prêt à suivre votre tension sereinement ?</h2>
@@ -309,7 +314,7 @@ export default async function Accueil() {
               <li><img src="/img/logos/africa50.webp" alt="Africa50" height="48" loading="lazy" /></li>
               <li><img src="/img/logos/fss-cotonou.webp" alt="Faculté des Sciences de la Santé de Cotonou" height="48" loading="lazy" /></li>
             </ul>
-            <p className="s-merci">Organisé par Bénin Excellence grâce à la Fondation Vallet, en collaboration avec Africa50, en partenariat avec la Faculté des Sciences de la Santé de Cotonou.</p>
+            <p className="s-merci">Photographies : Pexels (licence libre). Organisé par Bénin Excellence grâce à la Fondation Vallet, en collaboration avec Africa50, en partenariat avec la Faculté des Sciences de la Santé de Cotonou.</p>
           </div>
         </footer>
       </div>
