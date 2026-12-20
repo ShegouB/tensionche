@@ -1,0 +1,158 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireRole } from "@/lib/auth.js";
+import { query } from "@/lib/db.js";
+import { dateRelative, dateIso, initiales } from "@/lib/dates.js";
+import { LIBELLE_NIVEAU } from "@/lib/rules.js";
+import { statutPatient, LIBELLE_STATUT } from "@/lib/statut.js";
+import { lirePeriode } from "@/lib/periode.js";
+import Courbe from "@/components/Courbe.js";
+import Periode from "@/components/Periode.js";
+import Messages from "@/components/Messages.js";
+import Icone from "@/components/Icone.js";
+import { envoyerConseil, modifierSeuils } from "@/app/actions.js";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Dossier patient" };
+
+const AV = { rouge: "av-rouge", orange: "av-orange", relance: "av-relance", vert: "av-vert" };
+const MODELES = ["Reposez-vous et mesurez à nouveau", "Appelez-moi", "Consultation à prévoir"];
+
+export default async function DossierPatient({ params, searchParams }) {
+  const user = await requireRole("medecin");
+  const id = Number(params.id);
+  if (!Number.isInteger(id)) notFound();
+  const per = lirePeriode(searchParams, 30);
+
+  const pr = await query(
+    `SELECT u.prenom, u.nom, p.antecedents, p.traitements, to_char(p.date_naissance, 'YYYY-MM-DD') AS naissance,
+            p.seuil_sys_orange, p.seuil_dia_orange, p.seuil_sys_rouge, p.seuil_dia_rouge
+     FROM patient p JOIN utilisateur u ON u.id = p.utilisateur_id
+     WHERE p.utilisateur_id = $1 AND p.medecin_id = $2`,
+    [id, user.id]
+  );
+  if (!pr.rows.length) notFound();
+  const p = pr.rows[0];
+
+  const [mr, cr, rr] = await Promise.all([
+    query("SELECT * FROM mesure WHERE patient_id = $1 AND mesure_le > now() - ($2 || ' days')::interval ORDER BY mesure_le DESC LIMIT 300", [id, String(per)]),
+    query("SELECT * FROM conseil WHERE patient_id = $1 ORDER BY cree_le DESC LIMIT 5", [id]),
+    query("SELECT * FROM mesure WHERE patient_id = $1 AND mesure_le > now() - interval '14 days' ORDER BY mesure_le DESC", [id]),
+  ]);
+  const mesures = mr.rows;
+  const statut = statutPatient(rr.rows);
+  const derniere = rr.rows[0];
+  const dernierMsg = statut.code === "rouge" && derniere
+    ? `${derniere.systole}/${derniere.diastole} mmHg ${dateRelative(derniere.mesure_le).toLowerCase()}${derniere.symptomes ? `, symptômes : ${derniere.symptomes}` : ""}.`
+    : statut.raison + ".";
+
+  return (
+    <>
+      <Link href="/medecin" className="lien-voir" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+        <Icone n="back" size={18} /> Mes patients
+      </Link>
+      <div className="entete-page">
+        <span className={`av av-grand ${AV[statut.code]}`}>{initiales(p.prenom, p.nom)}</span>
+        <div className="texte">
+          <h1>{p.prenom} {p.nom} <span className={`badge badge-${statut.code}`} style={{ verticalAlign: "middle" }}>{LIBELLE_STATUT[statut.code]}</span></h1>
+          <div className="sous">
+            {p.naissance ? `Né(e) le ${dateIso(p.naissance)}` : "Date de naissance non renseignée"}
+            {p.antecedents ? ` · ${p.antecedents.split("\n")[0].slice(0, 60)}` : ""}
+          </div>
+        </div>
+      </div>
+      <Messages searchParams={searchParams} />
+
+      <div className={`alerte-dossier ${statut.code}`}>
+        <span className="ico"><Icone n={statut.code === "vert" ? "check" : "warn"} size={22} /></span>
+        <div>
+          <b>{statut.code === "rouge" ? "Mesure très élevée ou symptômes" : LIBELLE_STATUT[statut.code]}</b>
+          {dernierMsg}
+        </div>
+      </div>
+
+      <div className="grille-2">
+        <div style={{ display: "grid", gap: 16 }}>
+          <section className="carte">
+            <div className="carte-tete">
+              <h2>Évolution de la tension</h2>
+              <Periode base={`/medecin/${id}`} courante={per} />
+            </div>
+            <Courbe mesures={[...mesures].reverse()} seuils={p} rouge />
+          </section>
+
+          <section className="carte">
+            <h2 style={{ marginBottom: 6 }}>Historique des mesures</h2>
+            {mesures.length === 0 ? (
+              <p className="vide">Aucune mesure sur cette période.</p>
+            ) : (
+              <div className="defil">
+                <table className="table-hist">
+                  <thead>
+                    <tr><th>Date</th><th>Tension</th><th>Niveau</th><th>Pouls</th><th>Traitement</th><th>Symptômes</th></tr>
+                  </thead>
+                  <tbody>
+                    {mesures.map((m) => (
+                      <tr key={m.id}>
+                        <td className="doux">{dateRelative(m.mesure_le)}</td>
+                        <td><b>{m.systole}/{m.diastole}</b></td>
+                        <td><span className={`badge badge-${m.niveau}`}>{LIBELLE_NIVEAU[m.niveau]}</span></td>
+                        <td>{m.pouls ?? "—"}</td>
+                        <td>{m.traitement_pris ? "Pris" : "Non noté"}</td>
+                        <td>{m.symptomes || "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </div>
+
+        <div style={{ display: "grid", gap: 16 }}>
+          <section className="carte" id="conseil">
+            <h2>Envoyer un conseil</h2>
+            <form action={envoyerConseil}>
+              <input type="hidden" name="patient_id" value={id} />
+              <label htmlFor="texte" className="sr">Votre conseil au patient</label>
+              <textarea id="texte" name="texte" maxLength={1000} required placeholder="Votre conseil au patient…" style={{ marginTop: 12 }} />
+              <p className="champ-aide" style={{ margin: "6px 0 0" }}>Exemples : {MODELES.join(" · ")}</p>
+              <button className="btn btn-plein btn-bloc" type="submit" style={{ marginTop: 12 }}>Envoyer au patient</button>
+            </form>
+            {cr.rows.length > 0 && (
+              <div style={{ marginTop: 16, display: "grid", gap: 10 }}>
+                {cr.rows.map((c) => (
+                  <div className="conseil" key={c.id}>
+                    <small style={{ marginTop: 0 }}>{dateRelative(c.cree_le)} · {c.lu ? "lu" : "pas encore lu"}</small>
+                    <p>{c.texte}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="carte">
+            <h2>Seuils d'alerte</h2>
+            <p className="champ-aide" style={{ margin: "4px 0 0" }}>Valeurs par défaut à valider avec le cardiologue.</p>
+            <form action={modifierSeuils}>
+              <input type="hidden" name="patient_id" value={id} />
+              <div className="deux">
+                <div><label htmlFor="seuil_sys_orange">Systole orange</label><input id="seuil_sys_orange" name="seuil_sys_orange" type="number" inputMode="numeric" defaultValue={p.seuil_sys_orange} required /></div>
+                <div><label htmlFor="seuil_dia_orange">Diastole orange</label><input id="seuil_dia_orange" name="seuil_dia_orange" type="number" inputMode="numeric" defaultValue={p.seuil_dia_orange} required /></div>
+                <div><label htmlFor="seuil_sys_rouge">Systole rouge</label><input id="seuil_sys_rouge" name="seuil_sys_rouge" type="number" inputMode="numeric" defaultValue={p.seuil_sys_rouge} required /></div>
+                <div><label htmlFor="seuil_dia_rouge">Diastole rouge</label><input id="seuil_dia_rouge" name="seuil_dia_rouge" type="number" inputMode="numeric" defaultValue={p.seuil_dia_rouge} required /></div>
+              </div>
+              <button className="btn btn-contour btn-bloc" type="submit" style={{ marginTop: 14 }}>Enregistrer les seuils</button>
+            </form>
+          </section>
+
+          <section className="carte dossier-info">
+            <h2>Dossier</h2>
+            <p><b>Antécédents</b>{p.antecedents || "non renseignés"}</p>
+            <p><b>Traitements habituels</b>{p.traitements || "non renseignés"}</p>
+          </section>
+        </div>
+      </div>
+    </>
+  );
+}

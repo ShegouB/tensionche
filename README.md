@@ -1,4 +1,4 @@
-# TensioSuivi — MVP de suivi à distance des patients hypertendus
+# TensionTché — MVP de suivi à distance des patients hypertendus
 
 Application web installable (PWA), en français, pour ordinateur et mobile.
 Next.js 14 + PostgreSQL. Prévue pour Vercel + Neon.
@@ -27,7 +27,7 @@ Next.js 14 + PostgreSQL. Prévue pour Vercel + Neon.
 
 1. **GitHub** : créez un dépôt (privé de préférence) et poussez ce dossier.
    ```
-   git init && git add . && git commit -m "MVP TensioSuivi"
+   git init && git add . && git commit -m "MVP TensionTché"
    git branch -M main
    git remote add origin https://github.com/VOTRE-COMPTE/tensiosuivi.git
    git push -u origin main
@@ -40,7 +40,7 @@ Next.js 14 + PostgreSQL. Prévue pour Vercel + Neon.
    - `APP_TZ` : `Africa/Porto-Novo` (facultatif, c'est la valeur par défaut).
 5. **Redéployez** (Deployments > Redeploy). Les tables se créent toutes seules à la première visite.
 6. **Premier médecin** : ouvrez `/register/medecin` avec le code d'invitation. Les patients s'inscrivent ensuite sur `/register`.
-7. **Installation** : sur Android et ordinateur (Chrome, Edge), bouton « Installer l'application » en bas de page ou icône d'installation dans la barre d'adresse. Sur iPhone : Partager > Sur l'écran d'accueil.
+7. **Installation** : sur mobile, une fiche « Installer TensionTché » apparaît d'elle-même (une fois par semaine au plus, fermable). Sur iPhone, elle explique Partager > Sur l'écran d'accueil. Le profil propose aussi l'installation. Chrome décide seul d'autoriser l'installation selon l'usage du site.
 
 ## Données de démonstration (facultatif, jamais en production avec de vrais patients)
 

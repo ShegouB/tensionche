@@ -1,0 +1,151 @@
+import Link from "next/link";
+import { requireRole } from "@/lib/auth.js";
+import { query } from "@/lib/db.js";
+import { TZ, dateLongue, dateRelative, serieJours, initiales } from "@/lib/dates.js";
+import { MESSAGES, LIBELLE_NIVEAU } from "@/lib/rules.js";
+import { lirePeriode } from "@/lib/periode.js";
+import Courbe from "@/components/Courbe.js";
+import Periode from "@/components/Periode.js";
+import Messages from "@/components/Messages.js";
+import Icone from "@/components/Icone.js";
+
+export const metadata = { title: "Mon suivi" };
+export const dynamic = "force-dynamic";
+
+export default async function AccueilPatient({ searchParams }) {
+  const user = await requireRole("patient");
+  const p = lirePeriode(searchParams, 7);
+
+  const [pr, mr, cr, jr, sr, dr] = await Promise.all([
+    query("SELECT * FROM patient WHERE utilisateur_id = $1", [user.id]),
+    query(
+      "SELECT * FROM mesure WHERE patient_id = $1 AND mesure_le > now() - ($2 || ' days')::interval ORDER BY mesure_le DESC LIMIT 200",
+      [user.id, String(p)]
+    ),
+    query(
+      `SELECT c.*, u.prenom, u.nom FROM conseil c JOIN utilisateur u ON u.id = c.medecin_id
+       WHERE c.patient_id = $1 ORDER BY c.cree_le DESC LIMIT 1`,
+      [user.id]
+    ),
+    query(
+      `SELECT EXISTS (
+         SELECT 1 FROM mesure WHERE patient_id = $1
+         AND (mesure_le AT TIME ZONE $2)::date = (now() AT TIME ZONE $2)::date
+       ) AS fait`,
+      [user.id, TZ]
+    ),
+    query(
+      `SELECT count(*)::int AS n, count(*) FILTER (WHERE traitement_pris)::int AS pris
+       FROM mesure WHERE patient_id = $1 AND mesure_le > now() - interval '7 days'`,
+      [user.id]
+    ),
+    query("SELECT mesure_le FROM mesure WHERE patient_id = $1 AND mesure_le > now() - interval '40 days'", [user.id]),
+  ]);
+  const patient = pr.rows[0];
+  const mesures = mr.rows;
+  const conseil = cr.rows[0];
+  const fait = jr.rows[0].fait;
+  const sept = sr.rows[0];
+  const serie = serieJours(dr.rows.map((r) => r.mesure_le));
+  const derniere = mesures[0] ?? (await query("SELECT * FROM mesure WHERE patient_id = $1 ORDER BY mesure_le DESC LIMIT 1", [user.id])).rows[0];
+  const retour = MESSAGES[searchParams?.r];
+
+  return (
+    <>
+      <div className="entete-page">
+        <span className="av av-bleu av-grand" style={{ width: 48, height: 48, fontSize: "1rem" }}>{initiales(user.prenom, user.nom)}</span>
+        <div className="texte">
+          <h1>Bonjour, {user.prenom}</h1>
+          <div className="sous">{dateLongue()}</div>
+        </div>
+      </div>
+
+      <Messages searchParams={searchParams} />
+
+      {retour && (
+        <div className={`alerte retour-${searchParams.r}`} role="status">
+          <strong>{retour.titre}</strong>
+          {retour.texte}
+        </div>
+      )}
+
+      <div className={`defi${fait ? " defi-fait" : ""}`}>
+        <small>
+          <Icone n={fait ? "check" : "clock"} size={16} w={2.6} />
+          {fait ? "Mesure du jour enregistrée" : "Mesure du jour à faire"}
+        </small>
+        <h2>{fait ? "Merci, votre médecin a bien reçu votre mesure." : "Prenez 5 minutes de repos, puis mesurez."}</h2>
+        <Link href="/patient/saisie" className={`btn btn-grand ${fait ? "btn-contour" : "btn-blanc"}`}>
+          <Icone n="plus" size={20} w={2.6} /> {fait ? "Saisir une autre mesure" : "Saisir ma mesure"}
+        </Link>
+      </div>
+
+      <div className="grille-2">
+        <section className="carte derniere">
+          <div className="carte-tete">
+            <span className="doux" style={{ fontWeight: 700, fontSize: ".9rem" }}>Dernière mesure</span>
+            {derniere && <span className={`badge badge-${derniere.niveau}`}>{LIBELLE_NIVEAU[derniere.niveau]}</span>}
+          </div>
+          {derniere ? (
+            <>
+              <div className="valeur">{derniere.systole}/{derniere.diastole}<span>mmHg</span></div>
+              <p className="doux" style={{ fontSize: ".85rem", marginTop: 8 }}>
+                {dateRelative(derniere.mesure_le)}{derniere.pouls ? ` · pouls ${derniere.pouls}` : ""}
+              </p>
+            </>
+          ) : (
+            <p className="vide" style={{ marginTop: 8 }}>Aucune mesure pour le moment.</p>
+          )}
+        </section>
+
+        <div className="chiffres">
+          <div className="chiffre"><b>{sept.n}</b><span>mesures sur 7 jours</span></div>
+          <div className="chiffre"><b>{sept.pris}/{sept.n}</b><span>traitement pris</span></div>
+          <div className="chiffre chiffre-or"><b>{serie} j</b><span>{serie > 1 ? "de suite, bravo" : "de suite"}</span></div>
+        </div>
+      </div>
+
+      <section className="carte">
+        <div className="carte-tete">
+          <h2>Mon évolution</h2>
+          <Periode base="/patient" courante={p} />
+        </div>
+        <Courbe mesures={[...mesures].reverse()} seuils={patient} />
+      </section>
+
+      {conseil && (
+        <div className="conseil">
+          <div className="tete">
+            <b>Dr {conseil.prenom} {conseil.nom}</b>
+            {!conseil.lu && <span className="badge badge-nouveau">Nouveau</span>}
+          </div>
+          <p>{conseil.texte}</p>
+          <small>{dateRelative(conseil.cree_le)} · <Link href="/patient/conseils" className="lien-voir">Voir tous les conseils</Link></small>
+        </div>
+      )}
+
+      {mesures.length > 0 && (
+        <>
+          <div className="carte-tete" style={{ marginBottom: 0 }}>
+            <span className="sous-titre-page">Mon historique</span>
+            <Link href="/patient/historique" className="lien-voir">Tout voir</Link>
+          </div>
+          <div className="liste">
+            {mesures.slice(0, 3).map((m) => (
+              <div className="ligne" key={m.id}>
+                <div>
+                  <div className="gros">{m.systole}/{m.diastole}</div>
+                  <div className="petit">{dateRelative(m.mesure_le)}</div>
+                </div>
+                <span className={`badge badge-${m.niveau}`}>{LIBELLE_NIVEAU[m.niveau]}</span>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+      <p className="avertissement">
+        Cette application aide au suivi mais ne remplace pas un avis médical. En cas de symptômes ou de malaise, contactez immédiatement un médecin ou les urgences.
+      </p>
+    </>
+  );
+}

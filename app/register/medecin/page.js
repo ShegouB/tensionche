@@ -1,16 +1,19 @@
 import Link from "next/link";
+import Icone from "@/components/Icone.js";
 import Messages from "@/components/Messages.js";
 import { inscrireMedecin } from "../../actions.js";
 
-export const metadata = { title: "Créer un compte médecin — TensioSuivi" };
+export const metadata = { title: "Créer un compte médecin" };
 
 export default function InscriptionMedecin({ searchParams }) {
   return (
-    <section className="carte" style={{ maxWidth: 560, margin: "0 auto" }}>
-      <h1>Créer mon compte médecin</h1>
+    <section className="page-form">
+      <Link href="/" className="btn-retour" aria-label="Retour"><Icone n="back" size={20} /></Link>
+      <h1>Créer mon compte</h1>
+      <p className="doux">Médecin · un code d'invitation est nécessaire.</p>
       <Messages searchParams={searchParams} />
       <form action={inscrireMedecin}>
-        <div className="ligne-champs" style={{ gridTemplateColumns: "1fr 1fr" }}>
+        <div className="deux">
           <div>
             <label htmlFor="prenom">Prénom</label>
             <input id="prenom" name="prenom" type="text" autoComplete="given-name" required maxLength={60} />
@@ -28,9 +31,9 @@ export default function InscriptionMedecin({ searchParams }) {
         <input id="mdp2" name="mdp2" type="password" autoComplete="new-password" required minLength={8} />
         <label htmlFor="code">Code d'invitation <span className="champ-aide">(remis par l'équipe du projet)</span></label>
         <input id="code" name="code" type="password" autoComplete="off" required />
-        <button className="btn btn-bloc" type="submit">Créer mon compte</button>
+        <button className="btn btn-plein btn-grand btn-bloc" type="submit" style={{ marginTop: 20 }}>Créer mon compte</button>
       </form>
-      <p className="aide">Déjà inscrit ? <Link href="/login">Se connecter</Link></p>
+      <p className="lien-bas">Déjà inscrit ? <Link href="/login?role=medecin">Se connecter</Link></p>
     </section>
   );
 }

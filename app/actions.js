@@ -125,7 +125,7 @@ export async function saisirMesure(fd) {
   const pouls = poulsBrut === "" ? null : entier(fd, "pouls");
 
   const erreur = validerMesure({ systole, diastole, pouls: poulsBrut !== "" && pouls === null ? NaN : pouls });
-  if (erreur) retour("/patient", "erreur", erreur);
+  if (erreur) retour("/patient/saisie", "erreur", erreur);
 
   const symptomesOui = fd.get("symptomes_oui") === "on";
   const details = txt(fd, "symptomes").slice(0, 500);

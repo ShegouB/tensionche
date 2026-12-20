@@ -1,9 +1,11 @@
 import Link from "next/link";
+import Icone from "@/components/Icone.js";
+import { initiales } from "@/lib/dates.js";
 import Messages from "@/components/Messages.js";
 import { query } from "@/lib/db.js";
 import { inscrirePatient } from "../actions.js";
 
-export const metadata = { title: "Créer un compte patient — TensioSuivi" };
+export const metadata = { title: "Créer un compte patient" };
 export const dynamic = "force-dynamic";
 
 export default async function InscriptionPatient({ searchParams }) {
@@ -11,8 +13,10 @@ export default async function InscriptionPatient({ searchParams }) {
   const medecins = r.rows;
 
   return (
-    <section className="carte" style={{ maxWidth: 560, margin: "0 auto" }}>
-      <h1>Créer mon compte patient</h1>
+    <section className="page-form">
+      <Link href="/" className="btn-retour" aria-label="Retour"><Icone n="back" size={20} /></Link>
+      <h1>Créer mon compte</h1>
+      <p className="doux">Patient · quelques informations suffisent.</p>
       <Messages searchParams={searchParams} />
       {medecins.length === 0 ? (
         <div className="alerte alerte-info">
@@ -20,7 +24,7 @@ export default async function InscriptionPatient({ searchParams }) {
         </div>
       ) : (
         <form action={inscrirePatient}>
-          <div className="ligne-champs" style={{ gridTemplateColumns: "1fr 1fr" }}>
+          <div className="deux">
             <div>
               <label htmlFor="prenom">Prénom</label>
               <input id="prenom" name="prenom" type="text" autoComplete="given-name" required maxLength={60} />
@@ -39,13 +43,17 @@ export default async function InscriptionPatient({ searchParams }) {
           <label htmlFor="mdp2">Confirmer le mot de passe</label>
           <input id="mdp2" name="mdp2" type="password" autoComplete="new-password" required minLength={8} />
 
-          <label htmlFor="medecin_id">Mon médecin traitant</label>
-          <select id="medecin_id" name="medecin_id" required defaultValue="">
-            <option value="" disabled>Choisir dans la liste</option>
+          <div className="titre-section">Mon médecin traitant</div>
+          <div className="choix-liste" role="radiogroup" aria-label="Mon médecin traitant">
             {medecins.map((m) => (
-              <option key={m.id} value={m.id}>Dr {m.prenom} {m.nom}</option>
+              <label className="choix" key={m.id}>
+                <input type="radio" name="medecin_id" value={m.id} required />
+                <span className="av">{initiales(m.prenom, m.nom)}</span>
+                <span className="choix-nom">Dr {m.prenom} {m.nom}</span>
+                <span className="coche"><Icone n="check" size={16} w={3} /></span>
+              </label>
             ))}
-          </select>
+          </div>
 
           <label htmlFor="date_naissance">Date de naissance <span className="champ-aide">(facultatif)</span></label>
           <input id="date_naissance" name="date_naissance" type="date" />
@@ -61,10 +69,10 @@ export default async function InscriptionPatient({ searchParams }) {
               traitant pour assurer mon suivi.
             </span>
           </label>
-          <button className="btn btn-bloc" type="submit">Créer mon compte</button>
+          <button className="btn btn-plein btn-grand btn-bloc" type="submit" style={{ marginTop: 20 }}>Créer mon compte</button>
         </form>
       )}
-      <p className="aide">Déjà inscrit ? <Link href="/login">Se connecter</Link></p>
+      <p className="lien-bas">Déjà inscrit ? <Link href="/login">Se connecter</Link></p>
     </section>
   );
 }

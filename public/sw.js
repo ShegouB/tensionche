@@ -1,6 +1,6 @@
 // Service worker minimal : l'application a besoin du réseau pour saisir et lire les données de santé.
 // Il met en cache uniquement la page "hors ligne" et les icônes ; les pages sont toujours demandées au serveur.
-const CACHE = "tensiosuivi-v1";
+const CACHE = "tensiontche-v1";
 const FICHIERS = ["/offline.html", "/icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {

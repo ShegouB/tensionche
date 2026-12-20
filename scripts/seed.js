@@ -53,6 +53,8 @@ for (const p of patients) {
       const quand = new Date();
       quand.setUTCDate(quand.getUTCDate() - j);
       quand.setUTCHours(heure - 1, entre(0, 40), 0, 0); // heure locale UTC+1
+      // la mesure du matin est parfois dans le futur (seed lancé de nuit) : on la place deux heures avant maintenant
+      if (quand > new Date() && j === 0) quand.setTime(Date.now() - 2 * 3600 * 1000);
       if (quand > new Date()) continue;
       const niveau = niveauMesure({ systole, diastole, symptomes: "" }, SEUILS_DEFAUT);
       await db.query(
