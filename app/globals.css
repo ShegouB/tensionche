@@ -779,3 +779,24 @@ html { scroll-behavior: smooth; }
 .s-equipe b { font-size: 1.02rem; }
 .s-equipe p { margin-top: 4px; font-weight: 700; color: var(--bleu); font-size: .88rem; }
 @media (max-width: 960px) { .s-equipe { grid-template-columns: 1fr 1fr; } }
+
+/* logos partenaires */
+.s-logos { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; justify-content: flex-end; gap: 30px; flex-wrap: wrap; }
+.s-logos li { display: flex; align-items: center; }
+.s-logos img { height: 58px; width: auto; display: block; transition: transform .25s var(--ease); }
+@media (hover: hover) { .s-logos img:hover { transform: scale(1.06); } }
+.s-logos.pied { justify-content: flex-start; gap: 14px; margin-top: 28px; }
+.s-logos.pied li { background: #fff; border-radius: 14px; padding: 8px 14px; }
+.s-logos.pied img { height: 40px; }
+.s-credit-ligne { gap: 32px; }
+.s-credit p { max-width: 460px; }
+@media (max-width: 960px) { .s-logos { justify-content: flex-start; } }
+.s-logos li:nth-child(1) img { height: 66px; }
+.s-logos li:nth-child(2) img { height: 56px; }
+.s-logos li:nth-child(3) img { height: 38px; }
+.s-logos li:nth-child(4) img { height: 78px; }
+.s-logos.pied li:nth-child(1) img { height: 44px; }
+.s-logos.pied li:nth-child(2) img { height: 40px; }
+.s-logos.pied li:nth-child(3) img { height: 28px; }
+.s-logos.pied li:nth-child(4) img { height: 52px; }
+.s-logos { gap: 34px; }

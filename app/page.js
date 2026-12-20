@@ -68,10 +68,13 @@ export default async function Accueil() {
         {/* 2. Crédibilité */}
         <section className="s-credit" aria-label="Cadre du projet">
           <div className="site-conteneur s-credit-ligne">
-            <p>Projet réalisé dans le cadre de la finalisation du programme <b>MedIA</b>, organisé par Bénin Excellence grâce à la Fondation Vallet, en collaboration avec Africa50.</p>
-            <div className="s-parts" aria-hidden="true">
-              <span>Bénin Excellence</span><i /><span>Fondation Vallet</span><i /><span>Africa50</span>
-            </div>
+            <p>Projet réalisé dans le cadre de la finalisation du programme <b>MedIA</b>, organisé par Bénin Excellence grâce à la Fondation Vallet, en collaboration avec Africa50, en partenariat avec la Faculté des Sciences de la Santé de Cotonou.</p>
+            <ul className="s-logos">
+              <li><img src="/img/logos/benin-excellence.webp" alt="Bénin Excellence" height="64" /></li>
+              <li><img src="/img/logos/fondation-vallet.webp" alt="Fondation Vallet" height="64" /></li>
+              <li><img src="/img/logos/africa50.webp" alt="Africa50" height="64" /></li>
+              <li><img src="/img/logos/fss-cotonou.webp" alt="Faculté des Sciences de la Santé de Cotonou" height="64" /></li>
+            </ul>
           </div>
         </section>
 
@@ -300,7 +303,13 @@ export default async function Accueil() {
               </nav>
             </div>
             <p className="s-avert">TensionTché aide au suivi mais ne remplace pas un avis médical. En cas de symptômes ou de malaise, contactez immédiatement un médecin ou les urgences.</p>
-            <p className="s-merci">Organisé par Bénin Excellence grâce à la Fondation Vallet, en collaboration avec Africa50.</p>
+            <ul className="s-logos pied">
+              <li><img src="/img/logos/benin-excellence.webp" alt="Bénin Excellence" height="48" loading="lazy" /></li>
+              <li><img src="/img/logos/fondation-vallet.webp" alt="Fondation Vallet" height="48" loading="lazy" /></li>
+              <li><img src="/img/logos/africa50.webp" alt="Africa50" height="48" loading="lazy" /></li>
+              <li><img src="/img/logos/fss-cotonou.webp" alt="Faculté des Sciences de la Santé de Cotonou" height="48" loading="lazy" /></li>
+            </ul>
+            <p className="s-merci">Organisé par Bénin Excellence grâce à la Fondation Vallet, en collaboration avec Africa50, en partenariat avec la Faculté des Sciences de la Santé de Cotonou.</p>
           </div>
         </footer>
       </div>

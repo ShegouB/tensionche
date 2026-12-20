@@ -18,6 +18,13 @@
 
 ---
 
+<p align="center">
+<img src="public/img/logos/benin-excellence.webp" alt="Bénin Excellence" height="56">&nbsp;&nbsp;&nbsp;
+<img src="public/img/logos/fondation-vallet.webp" alt="Fondation Vallet" height="56">&nbsp;&nbsp;&nbsp;
+<img src="public/img/logos/africa50.webp" alt="Africa50" height="56">&nbsp;&nbsp;&nbsp;
+<img src="public/img/logos/fss-cotonou.webp" alt="Faculté des Sciences de la Santé de Cotonou" height="56">
+</p>
+
 ## Sommaire
 
 1. [Contexte](#contexte)
@@ -38,7 +45,7 @@
 
 ## Contexte
 
-TensionTché est réalisé dans le cadre de la finalisation du programme **MedIA** (Médecine et Intelligence Artificielle), organisé par **Bénin Excellence** grâce à la **Fondation Vallet**, en collaboration avec **Africa50**.
+TensionTché est réalisé dans le cadre de la finalisation du programme **MedIA** (Médecine et Intelligence Artificielle), organisé par **Bénin Excellence** grâce à la **Fondation Vallet**, en collaboration avec **Africa50**, en partenariat avec la **Faculté des Sciences de la Santé de Cotonou**.
 
 ## Le problème et la réponse
 
@@ -323,7 +330,7 @@ Les contributions sont bienvenues. Le guide complet est dans [CONTRIBUTING.md](C
 | M. Gildas Ahouandjinou | Développement |
 | M. Boris Djagou | Design UX / UI |
 
-Projet réalisé dans le cadre du programme **MedIA**. Merci à **Bénin Excellence**, à la **Fondation Vallet** et à **Africa50** pour l'accompagnement du programme.
+Projet réalisé dans le cadre du programme **MedIA**. Merci à **Bénin Excellence**, à la **Fondation Vallet**, à **Africa50** et à la **Faculté des Sciences de la Santé de Cotonou** pour l'accompagnement du programme.
 
 ## Avertissement médical
 
