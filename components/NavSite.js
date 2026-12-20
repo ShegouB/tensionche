@@ -7,9 +7,9 @@ import Marque from "./Marque.js";
 const LIENS = [
   ["comment", "Comment ça marche"],
   ["essai", "Essayer"],
-  ["patients", "Pour les patients"],
-  ["medecins", "Pour les médecins"],
-  ["confidentialite", "Confidentialité"],
+  ["application", "L'application"],
+  ["medecins", "Médecins"],
+  ["projet", "Le projet"],
 ];
 
 // Barre du site : devient compacte avec une ombre au défilement, et souligne la section en cours.
