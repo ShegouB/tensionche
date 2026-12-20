@@ -316,9 +316,14 @@ Les contributions sont bienvenues. Le guide complet est dans [CONTRIBUTING.md](C
 
 ## Équipe et remerciements
 
-Projet réalisé dans le cadre du programme **MedIA**.
+| Membre | Rôle |
+|---|---|
+| Dr Harold K. Didagbe | Médecin |
+| Mme Stella M. Aguemon | Développement |
+| M. Gildas Ahouandjinou | Développement |
+| M. Boris Djagou | Design UX / UI |
 
-Merci à **Bénin Excellence**, à la **Fondation Vallet** et à **Africa50** pour l'accompagnement du programme, ainsi qu'au cardiologue référent pour la validation des règles cliniques.
+Projet réalisé dans le cadre du programme **MedIA**. Merci à **Bénin Excellence**, à la **Fondation Vallet** et à **Africa50** pour l'accompagnement du programme.
 
 ## Avertissement médical
 

@@ -19,6 +19,13 @@ const CONSEILS_MESURE = [
   ["Matin & soir", "mêmes horaires", "Comme votre médecin l'a prescrit."],
 ];
 
+const EQUIPE = [
+  ["HD", "Dr Harold K. Didagbe", "Médecin"],
+  ["SA", "Mme Stella M. Aguemon", "Développement"],
+  ["GA", "M. Gildas Ahouandjinou", "Développement"],
+  ["BD", "M. Boris Djagou", "Design UX / UI"],
+];
+
 const PHASES = [
   { n: "1", t: "Cadrage", d: "Règles d'alerte, données collectées, maquettes, consentement.", etat: "fait", e: "Maquettes faites" },
   { n: "2", t: "Plateforme", d: "Espaces patient et médecin, alertes, sécurité, rappels.", etat: "cours", e: "MVP en ligne" },
@@ -52,12 +59,6 @@ export default async function Accueil() {
                   <Link href="/register" className="btn btn-blanc btn-grand">Créer mon compte patient <Icone n="arrow" size={20} /></Link>
                   <Link href="/register/medecin" className="s-lien-clair">Je suis médecin <Icone n="arrow" size={18} /></Link>
                 </div>
-                <div className="atouts anim" style={{ "--d": "380ms" }}>
-                  <span><Icone n="check" size={18} /> Retour immédiat après chaque mesure</span>
-                  <span><Icone n="check" size={18} /> Alerte visible du médecin</span>
-                  <span><Icone n="check" size={18} /> S'installe sur le téléphone</span>
-                </div>
-                <p className="s-fon anim" style={{ "--d": "460ms" }}><b>Tché</b> : « ma tension » en fon.</p>
               </div>
               <TelVivant />
             </div>
@@ -236,9 +237,12 @@ export default async function Accueil() {
             <div className="sur-titre">L'équipe</div>
             <h2 data-reveal>Santé, technologie et design réunis</h2>
             <div className="s-equipe" data-reveal>
-              <div className="rev" style={{ "--i": 0 }}><span className="ico"><Icone n="pulse" size={24} /></span><b>Santé et sciences du vivant</b><p>Formation en biochimie, exigences cliniques, règles d'alerte à valider avec les médecins.</p></div>
-              <div className="rev" style={{ "--i": 1 }}><span className="ico"><Icone n="lock" size={24} /></span><b>Développement et IA</b><p>Application web, sécurité des données, base de données, analyses futures par intelligence artificielle.</p></div>
-              <div className="rev" style={{ "--i": 2 }}><span className="ico"><Icone n="msg" size={24} /></span><b>Design UX / UI</b><p>Parcours simples pour un patient novice sur téléphone, lisibles pour un médecin pressé.</p></div>
+              {EQUIPE.map(([ini, nom, role], i) => (
+                <div key={nom} className="rev" style={{ "--i": i }}>
+                  <span className="s-avatar" aria-hidden="true">{ini}</span>
+                  <b>{nom}</b><p>{role}</p>
+                </div>
+              ))}
             </div>
           </div>
         </section>

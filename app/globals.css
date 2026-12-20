@@ -770,3 +770,12 @@ html { scroll-behavior: smooth; }
 .ecg-base { fill: none; stroke: rgba(255,255,255,.16); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
 .ecg-fond { opacity: .9; height: 190px; }
 .s-bleu .simu .champ-aide { color: var(--doux); }
+
+/* équipe nominative */
+.s-equipe { grid-template-columns: repeat(4, 1fr); }
+.s-equipe > div { text-align: center; padding: 30px 20px; }
+.s-avatar { width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.6rem; color: #fff; background: linear-gradient(135deg, var(--bleu), #0a2540); box-shadow: 0 10px 24px rgba(10,92,184,.28); }
+.s-equipe > div:first-child .s-avatar { background: linear-gradient(135deg, #0d9488, #0a5cb8); }
+.s-equipe b { font-size: 1.02rem; }
+.s-equipe p { margin-top: 4px; font-weight: 700; color: var(--bleu); font-size: .88rem; }
+@media (max-width: 960px) { .s-equipe { grid-template-columns: 1fr 1fr; } }
