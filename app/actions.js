@@ -3,8 +3,11 @@
 import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import { query, tx } from "@/lib/db.js";
-import { createSession, destroySession, requireRole } from "@/lib/auth.js";
+import { createSession, destroySession, requireRole, getSession, accueilDe } from "@/lib/auth.js";
+import { tracer } from "@/lib/journal.js";
+import { adresseIp, connexionBloquee, noterTentative, MESSAGE_BLOCAGE } from "@/lib/limite.js";
 import { validerMesure, niveauMesure } from "@/lib/rules.js";
+import { notifier } from "@/lib/notifier.js";
 
 const txt = (fd, k) => String(fd.get(k) ?? "").trim();
 const entier = (fd, k) => {
@@ -104,12 +107,15 @@ export async function inscrireMedecin(fd) {
 export async function connexion(fd) {
   const identifiant = txt(fd, "identifiant").toLowerCase();
   const mdp = String(fd.get("mdp") ?? "");
+  const ip = adresseIp();
+  if (await connexionBloquee(identifiant, ip)) retour("/login", "erreur", MESSAGE_BLOCAGE);
   const r = await query("SELECT id, role, mdp_hash FROM utilisateur WHERE identifiant = $1", [identifiant]);
   const u = r.rows[0];
   const ok = await bcrypt.compare(mdp, u ? u.mdp_hash : MDP_FACTICE);
+  await noterTentative(identifiant, ip, Boolean(u && ok));
   if (!u || !ok) retour("/login", "erreur", "Identifiant ou mot de passe incorrect.");
   await createSession(u.id);
-  redirect(u.role === "medecin" ? "/medecin" : "/patient");
+  redirect(accueilDe(u.role));
 }
 
 export async function deconnexion() {
@@ -141,6 +147,14 @@ export async function saisirMesure(fd) {
      VALUES ($1, $2, $3, $4, $5, $6, $7)`,
     [user.id, systole, diastole, pouls, symptomes, traitementPris, niveau]
   );
+  // Notification au médecin référent
+  const med = p.rows[0].medecin_id;
+  const nomPatient = `${user.prenom} ${user.nom}`;
+  if (niveau === "rouge") {
+    await notifier(med, { type: "alerte", titre: `Alerte : ${nomPatient}`, texte: `Mesure ${systole}/${diastole} mmHg${symptomes ? ", symptômes signalés" : ""}.`, lien: `/medecin/${user.id}` });
+  } else {
+    await notifier(med, { type: "mesure", titre: `Nouvelle mesure : ${nomPatient}`, texte: `${systole}/${diastole} mmHg${niveau === "orange" ? " (un peu élevée)" : ""}.`, lien: `/medecin/${user.id}` });
+  }
   redirect(`/patient?r=${niveau}`);
 }
 
@@ -154,6 +168,8 @@ export async function envoyerConseil(fd) {
   const ok = await query("SELECT 1 FROM patient WHERE utilisateur_id = $1 AND medecin_id = $2", [patientId, user.id]);
   if (!ok.rows.length) redirect("/medecin");
   await query("INSERT INTO conseil (medecin_id, patient_id, texte) VALUES ($1, $2, $3)", [user.id, patientId, texte]);
+  await tracer(user.id, "conseil", patientId);
+  await notifier(patientId, { type: "conseil", titre: `Nouveau conseil du Dr ${user.nom}`, texte: texte.length > 90 ? texte.slice(0, 90) + "…" : texte, lien: "/patient/conseils" });
   retour(base, "ok", "Conseil envoyé au patient.");
 }
 
@@ -177,5 +193,129 @@ export async function modifierSeuils(fd) {
     [so, doo, sr, dr, patientId, user.id]
   );
   if (!r.rowCount) redirect("/medecin");
+  await tracer(user.id, "seuils", patientId);
   retour(base, "ok", "Seuils enregistrés. Ils s'appliquent aux prochaines mesures.");
+}
+
+// Numéro au format international : +229..., ou numéro béninois à 10 chiffres commençant par 01
+function normaliserTelephone(brut) {
+  const v = brut.replace(/[\s.-]/g, "");
+  if (/^\+\d{8,15}$/.test(v)) return v;
+  if (/^01\d{8}$/.test(v)) return "+229" + v;
+  return null;
+}
+
+export async function enregistrerRappels(fd) {
+  const user = await requireRole("patient");
+  const canal = txt(fd, "canal");
+  const heureMatin = txt(fd, "heure_matin");
+  const heureSoir = txt(fd, "heure_soir");
+  const base = "/patient/profil";
+  if (!["aucun", "sms", "whatsapp"].includes(canal)) retour(base, "erreur", "Choisissez un mode de rappel.");
+  const re = /^([01]\d|2[0-3]):[0-5]\d$/;
+  if (!re.test(heureMatin) || !re.test(heureSoir)) retour(base, "erreur", "Heures de rappel invalides.");
+  if (heureMatin >= heureSoir) retour(base, "erreur", "L'heure du matin doit précéder celle du soir.");
+  let tel = null;
+  if (canal !== "aucun") {
+    tel = normaliserTelephone(txt(fd, "telephone"));
+    if (!tel) retour(base, "erreur", "Numéro invalide. Écrivez-le avec l'indicatif (+229…) ou 10 chiffres commençant par 01.");
+    if (fd.get("consentement_rappels") !== "on") retour(base, "erreur", "Cochez la case pour accepter de recevoir des rappels.");
+  }
+  await query(
+    "UPDATE patient SET canal_rappel = $1, telephone = $2, heure_matin = $3, heure_soir = $4 WHERE utilisateur_id = $5",
+    [canal, tel, heureMatin, heureSoir, user.id]
+  );
+  retour(base, "ok", canal === "aucun" ? "Rappels désactivés." : "Rappels enregistrés.");
+}
+
+export async function enregistrerPush(endpoint, p256dh, auth) {
+  const user = await getSession();
+  if (!user) return { ok: false };
+  if (typeof endpoint !== "string" || !endpoint.startsWith("https://") || endpoint.length > 1000) return { ok: false };
+  if (typeof p256dh !== "string" || typeof auth !== "string" || p256dh.length > 200 || auth.length > 100) return { ok: false };
+  await query(
+    `INSERT INTO push_abonnement (utilisateur_id, endpoint, p256dh, auth) VALUES ($1, $2, $3, $4)
+     ON CONFLICT (endpoint) DO UPDATE SET utilisateur_id = EXCLUDED.utilisateur_id, p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth`,
+    [user.id, endpoint, p256dh, auth]
+  );
+  return { ok: true };
+}
+
+export async function supprimerPush(endpoint) {
+  const user = await getSession();
+  if (!user) return { ok: false };
+  await query("DELETE FROM push_abonnement WHERE endpoint = $1 AND utilisateur_id = $2", [String(endpoint), user.id]);
+  return { ok: true };
+}
+
+// ---------- Coordinateur ----------
+export async function inscrireCoordinateur(fd) {
+  const c = verifierCompte(fd);
+  if (c.erreur) retour("/register/coordinateur", "erreur", c.erreur);
+  const attendu = process.env.COORDINATOR_INVITE_CODE || process.env.DOCTOR_INVITE_CODE;
+  if (!attendu) retour("/register/coordinateur", "erreur", "L'inscription des coordinateurs n'est pas activée sur ce serveur.");
+  if (txt(fd, "code") !== attendu) retour("/register/coordinateur", "erreur", "Code d'invitation incorrect.");
+  let userId;
+  try {
+    const hash = await bcrypt.hash(c.mdp, 10);
+    const r = await query(
+      "INSERT INTO utilisateur (role, identifiant, mdp_hash, prenom, nom) VALUES ('coordinateur', $1, $2, $3, $4) RETURNING id",
+      [c.identifiant, hash, c.prenom, c.nom]
+    );
+    userId = r.rows[0].id;
+  } catch (e) {
+    if (e.code === "23505") retour("/register/coordinateur", "erreur", "Cet identifiant est déjà utilisé. Choisissez-en un autre.");
+    throw e;
+  }
+  await createSession(userId);
+  redirect("/coordination");
+}
+
+export async function enregistrerRelance(fd) {
+  const user = await requireRole("coordinateur");
+  const patientId = entier(fd, "patient_id");
+  const note = txt(fd, "note").slice(0, 300);
+  const ok = await query("SELECT 1 FROM patient WHERE utilisateur_id = $1", [patientId]);
+  if (!ok.rows.length) redirect("/coordination");
+  await query("INSERT INTO relance_suivi (patient_id, coordinateur_id, note) VALUES ($1, $2, $3)", [patientId, user.id, note]);
+  await tracer(user.id, "relance", patientId);
+  retour("/coordination", "ok", "Relance enregistrée.");
+}
+
+// ---------- Profil médical ----------
+export async function enregistrerMorphologie(fd) {
+  const user = await requireRole("patient");
+  const p = txt(fd, "poids").replace(",", ".");
+  const t = txt(fd, "taille");
+  const poids = p === "" ? null : Number(p);
+  const taille = t === "" ? null : Number(t);
+  if (poids !== null && !(poids >= 20 && poids <= 300)) retour("/patient/profil", "erreur", "Poids invalide : indiquez-le en kilogrammes, entre 20 et 300.");
+  if (taille !== null && !(Number.isInteger(taille) && taille >= 100 && taille <= 230)) retour("/patient/profil", "erreur", "Taille invalide : indiquez-la en centimètres, entre 100 et 230.");
+  await query("UPDATE patient SET poids_kg = $1, taille_cm = $2 WHERE utilisateur_id = $3", [poids, taille, user.id]);
+  retour("/patient/profil", "ok", "Poids et taille enregistrés.");
+}
+
+export async function ajouterBilan(fd) {
+  const user = await requireRole("medecin");
+  const patientId = entier(fd, "patient_id");
+  const base = `/medecin/${patientId}`;
+  const ok = await query("SELECT 1 FROM patient WHERE utilisateur_id = $1 AND medecin_id = $2", [patientId, user.id]);
+  if (!ok.rows.length) redirect("/medecin");
+  const date = txt(fd, "date_bilan");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > new Date().toISOString().slice(0, 10)) retour(base, "erreur", "Date du bilan invalide.");
+  const num = (k, min, max) => {
+    const v = txt(fd, k).replace(",", ".");
+    if (v === "") return null;
+    const n = Number(v);
+    return Number.isFinite(n) && n >= min && n <= max ? n : NaN;
+  };
+  const vals = { creatinine: num("creatinine", 10, 2000), alat: num("alat", 1, 5000), ldl: num("ldl", 0.05, 10), glycemie: num("glycemie", 0.2, 10) };
+  if (Object.values(vals).some(Number.isNaN)) retour(base, "erreur", "Une valeur du bilan est hors limites. Vérifiez les unités indiquées.");
+  if (Object.values(vals).every((v) => v === null)) retour(base, "erreur", "Renseignez au moins une valeur de bilan.");
+  await query(
+    "INSERT INTO bilan (patient_id, medecin_id, date_bilan, creatinine, alat, ldl, glycemie, note) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)",
+    [patientId, user.id, date, vals.creatinine, vals.alat, vals.ldl, vals.glycemie, txt(fd, "note").slice(0, 300)]
+  );
+  await tracer(user.id, "bilan", patientId);
+  retour(base, "ok", "Bilan enregistré.");
 }

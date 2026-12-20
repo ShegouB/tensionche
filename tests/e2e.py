@@ -1,7 +1,6 @@
 import re, sys, html, requests
 
-import os
-BASE = os.environ.get("BASE_URL", "http://localhost:3000")
+BASE = "http://localhost:3100"
 echecs = []
 
 def ok(cond, nom, detail=""):

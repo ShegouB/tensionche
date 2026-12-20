@@ -813,3 +813,45 @@ html { scroll-behavior: smooth; }
 .s-bento { margin-top: 16px; }
 .s-final-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: .28; mix-blend-mode: luminosity; }
 @media (max-width: 960px) { .s-banniere { height: 240px; } .s-banniere figcaption { right: 20px; max-width: none; } }
+
+/* ---------- notifications, rappels ---------- */
+input[type=tel], input[type=time] { width: 100%; min-height: 52px; padding: 12px 16px; font: inherit; font-size: 1rem; border: 1px solid #c3d5e8; border-radius: 16px; background: #fff; color: var(--texte); }
+input[type=tel]:focus, input[type=time]:focus { outline: 3px solid #b4d2ee; border-color: var(--bleu); }
+.choix-canal { border: 0; padding: 0; margin: 0 0 4px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.choix-canal legend { font-weight: 700; font-size: .9rem; margin-bottom: 8px; padding: 0; }
+.choix-canal label { margin: 0; cursor: pointer; }
+.choix-canal input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.choix-canal span { display: block; text-align: center; padding: 14px 8px; border: 2px solid var(--bord); border-radius: 16px; font-weight: 800; background: #fff; transition: border-color .15s, background .15s; }
+.choix-canal input:checked + span { border-color: var(--bleu); background: var(--bleu-c); color: var(--bleu-f); }
+.choix-canal input:focus-visible + span { outline: 3px solid #7fb4ee; outline-offset: 2px; }
+.form-rappels .btn { margin-top: 16px; }
+.ligne-notif { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.ligne-notif p { flex: 1; min-width: 200px; color: var(--doux); font-size: .92rem; }
+.liste-notifs { display: grid; gap: 10px; margin-top: 14px; }
+.notif { display: flex; gap: 14px; align-items: flex-start; background: #fff; border: 1px solid var(--bord); border-radius: 20px; padding: 16px 18px; position: relative; transition: transform .2s var(--ease), box-shadow .2s; }
+a.notif:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(10,37,64,.1); }
+.notif-ico { flex: none; width: 42px; height: 42px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: var(--bleu-c); color: var(--bleu); }
+.notif-ico.alerte { background: #fee2e2; color: #b91c1c; }
+.notif-ico.oubli { background: #fef3c7; color: #b45309; }
+.notif-txt { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.notif-txt b { color: var(--nuit); }
+.notif-txt span { color: var(--doux); font-size: .92rem; }
+.notif-txt small { color: #7a8ea4; font-size: .78rem; font-weight: 600; }
+.notif-point { width: 10px; height: 10px; border-radius: 50%; background: var(--bleu); flex: none; margin-top: 6px; }
+.barre-haut { display: none; }
+@media (max-width: 899px) {
+  .barre-haut { display: flex; align-items: center; justify-content: space-between; padding: max(10px, env(safe-area-inset-top)) 16px 6px; position: sticky; top: 0; z-index: 20; background: rgba(243,248,252,.94); backdrop-filter: blur(8px); }
+  .cloche { position: relative; width: 44px; height: 44px; border-radius: 50%; background: #fff; border: 1px solid var(--bord); display: flex; align-items: center; justify-content: center; color: var(--nuit); }
+  .cloche .pastille { position: absolute; top: -4px; right: -4px; }
+}
+
+/* ---------- profil médical, journal, coordination ---------- */
+.liste-acces { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.liste-acces li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; padding: 10px 12px; background: var(--bleu-c); border-radius: 12px; font-size: .92rem; }
+.liste-acces small { margin-left: auto; color: #6b7f95; font-weight: 600; }
+.carte-relance { margin-bottom: 14px; }
+.relance-tete { display: flex; align-items: center; gap: 12px; }
+.relance-tete .texte { flex: 1; display: grid; min-width: 0; }
+.relance-form { display: flex; gap: 10px; flex-wrap: wrap; }
+.relance-form input { flex: 1; min-width: 200px; }
+input[type=date] { width: 100%; min-height: 52px; padding: 12px 16px; font: inherit; border: 1px solid #c3d5e8; border-radius: 16px; background: #fff; color: var(--texte); }

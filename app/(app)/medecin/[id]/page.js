@@ -11,7 +11,9 @@ import Periode from "@/components/Periode.js";
 import Messages from "@/components/Messages.js";
 import Icone from "@/components/Icone.js";
 import BoutonEnvoi from "@/components/BoutonEnvoi.js";
-import { envoyerConseil, modifierSeuils } from "@/app/actions.js";
+import { envoyerConseil, modifierSeuils, ajouterBilan } from "@/app/actions.js";
+import { tracer } from "@/lib/journal.js";
+import { imc, categorieImc } from "@/lib/imc.js";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Dossier patient" };
@@ -27,13 +29,16 @@ export default async function DossierPatient({ params, searchParams }) {
 
   const pr = await query(
     `SELECT u.prenom, u.nom, p.antecedents, p.traitements, to_char(p.date_naissance, 'YYYY-MM-DD') AS naissance,
-            p.seuil_sys_orange, p.seuil_dia_orange, p.seuil_sys_rouge, p.seuil_dia_rouge
+            p.seuil_sys_orange, p.seuil_dia_orange, p.seuil_sys_rouge, p.seuil_dia_rouge, p.poids_kg, p.taille_cm
      FROM patient p JOIN utilisateur u ON u.id = p.utilisateur_id
      WHERE p.utilisateur_id = $1 AND p.medecin_id = $2`,
     [id, user.id]
   );
   if (!pr.rows.length) notFound();
   const p = pr.rows[0];
+  await tracer(user.id, "consultation", id);
+  const bilans = (await query("SELECT *, to_char(date_bilan, 'YYYY-MM-DD') AS jour FROM bilan WHERE patient_id = $1 ORDER BY date_bilan DESC, id DESC LIMIT 5", [id])).rows;
+  const valImc = imc(p.poids_kg, p.taille_cm);
 
   const [mr, cr, rr] = await Promise.all([
     query("SELECT * FROM mesure WHERE patient_id = $1 AND mesure_le > now() - ($2 || ' days')::interval ORDER BY mesure_le DESC LIMIT 300", [id, String(per)]),
@@ -151,6 +156,38 @@ export default async function DossierPatient({ params, searchParams }) {
             <h2>Dossier</h2>
             <p><b>Antécédents</b>{p.antecedents || "non renseignés"}</p>
             <p><b>Traitements habituels</b>{p.traitements || "non renseignés"}</p>
+            <p><b>Poids et taille</b>{p.poids_kg && p.taille_cm ? `${Number(p.poids_kg)} kg · ${p.taille_cm} cm · IMC ${String(valImc).replace(".", ",")} (${categorieImc(valImc).toLowerCase()})` : "non renseignés par le patient"}</p>
+          </section>
+
+          <section className="carte">
+            <h2>Bilans biologiques</h2>
+            {bilans.length === 0 ? <p className="vide" style={{ margin: "8px 0" }}>Aucun bilan enregistré.</p> : (
+              <div className="defil">
+                <table className="table-hist">
+                  <thead><tr><th>Date</th><th>Créatinine</th><th>ALAT</th><th>LDL</th><th>Glycémie</th></tr></thead>
+                  <tbody>
+                    {bilans.map((b) => (
+                      <tr key={b.id}>
+                        <td className="doux">{dateIso(b.jour)}</td>
+                        <td>{b.creatinine ?? "—"}</td><td>{b.alat ?? "—"}</td><td>{b.ldl ?? "—"}</td><td>{b.glycemie ?? "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="champ-aide" style={{ margin: "6px 0 0" }}>Créatinine en µmol/L · ALAT en UI/L · LDL et glycémie en g/L.</p>
+              </div>
+            )}
+            <form action={ajouterBilan} id="bilan">
+              <input type="hidden" name="patient_id" value={id} />
+              <div className="deux" style={{ marginTop: 12 }}>
+                <div><label htmlFor="date_bilan">Date du bilan</label><input id="date_bilan" name="date_bilan" type="date" required /></div>
+                <div><label htmlFor="creatinine">Créatinine (µmol/L)</label><input id="creatinine" name="creatinine" type="text" inputMode="decimal" /></div>
+                <div><label htmlFor="alat">ALAT (UI/L)</label><input id="alat" name="alat" type="text" inputMode="numeric" /></div>
+                <div><label htmlFor="ldl">LDL (g/L)</label><input id="ldl" name="ldl" type="text" inputMode="decimal" /></div>
+                <div><label htmlFor="glycemie">Glycémie (g/L)</label><input id="glycemie" name="glycemie" type="text" inputMode="decimal" /></div>
+              </div>
+              <BoutonEnvoi attente="Enregistrement…" className="btn btn-contour btn-bloc" style={{ marginTop: 14 }}>Ajouter le bilan</BoutonEnvoi>
+            </form>
           </section>
         </div>
       </div>

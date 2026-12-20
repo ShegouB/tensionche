@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth.js";
+import { getSession, accueilDe } from "@/lib/auth.js";
 import { query } from "@/lib/db.js";
-import { listerPatients } from "@/lib/medecin.js";
+import { listerPatients, listerTousPatients } from "@/lib/medecin.js";
 import { initiales } from "@/lib/dates.js";
 import { deconnexion } from "@/app/actions.js";
 import Marque from "@/components/Marque.js";
@@ -17,14 +17,18 @@ export default async function CoqueApp({ children }) {
   if (!user) redirect("/login");
 
   const badges = {};
+  badges.notifs = (await query("SELECT count(*)::int AS n FROM notification WHERE utilisateur_id = $1 AND NOT lue", [user.id])).rows[0].n;
   if (user.role === "patient") {
     const r = await query("SELECT count(*)::int AS n FROM conseil WHERE patient_id = $1 AND NOT lu", [user.id]);
     badges.conseils = r.rows[0].n;
+  } else if (user.role === "coordinateur") {
+    const patients = await listerTousPatients();
+    badges.relances = patients.filter((p) => ["rouge", "orange", "relance"].includes(p.statut.code)).length;
   } else {
     const patients = await listerPatients(user.id);
     badges.alertes = patients.filter((p) => p.statut.code === "rouge" || p.statut.code === "relance" || p.statut.code === "orange").length;
   }
-  const accueil = user.role === "medecin" ? "/medecin" : "/patient";
+  const accueil = accueilDe(user.role);
 
   return (
     <div className="coque">
@@ -47,6 +51,13 @@ export default async function CoqueApp({ children }) {
         </div>
       </aside>
       <div className="coque-contenu">
+        <header className="barre-haut">
+          <Marque href={accueil} />
+          <Link href="/notifications" className="cloche" aria-label={`Notifications${badges.notifs ? `, ${badges.notifs} non lues` : ""}`}>
+            <Icone n="bell" size={24} />
+            {badges.notifs > 0 && <span className="pastille">{badges.notifs > 9 ? "9+" : badges.notifs}</span>}
+          </Link>
+        </header>
         <main className="app-main">{children}</main>
       </div>
       <Nav role={user.role} badges={badges} variante="onglets" />

@@ -40,6 +40,7 @@ export default function Login({ searchParams }) {
           <p className="lien-bas">
             Nouveau ? <Link href={medecin ? "/register/medecin" : "/register"}>Créer mon compte{medecin ? " médecin" : ""}</Link>
           </p>
+          {medecin && <p className="lien-bas" style={{ marginTop: 6 }}>Coordinateur ? <Link href="/register/coordinateur">Créer un compte coordinateur</Link></p>}
           {!medecin && <p className="lien-bas" style={{ marginTop: 6 }}>Vous êtes médecin ? <Link href="/register/medecin">Créer un compte médecin</Link></p>}
         </div>
       </section>

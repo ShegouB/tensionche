@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth.js";
+import { getSession, accueilDe } from "@/lib/auth.js";
 import Marque from "@/components/Marque.js";
 import Icone from "@/components/Icone.js";
 import NavSite from "@/components/NavSite.js";
@@ -35,7 +35,7 @@ const PHASES = [
 
 export default async function Accueil() {
   const user = await getSession();
-  if (user) redirect(user.role === "medecin" ? "/medecin" : "/patient");
+  if (user) redirect(accueilDe(user.role));
 
   return (
     <>

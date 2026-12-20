@@ -92,8 +92,8 @@ Légende : ✅ disponible dans le MVP · 🟡 partiel · ⏳ prévu
 | Conseils reçus du médecin, suivi des non lus | Cahier 3.3 · 4.2 | ✅ |
 | Protocole de mesure affiché au moment de la saisie | Dossier | 🟡 |
 | Série de jours consécutifs | Dossier | ✅ |
-| Poids, taille, IMC, bilans rénal, hépatique, lipidique | Dossier | ⏳ |
-| Rappels WhatsApp / SMS, seconde relance | Cahier 5 · Dossier | ⏳ |
+| Poids, taille, IMC (saisis par le patient) ; bilans rénal, hépatique, lipidique et glycémie (saisis par le médecin) | Dossier | ✅ |
+| Rappels WhatsApp / SMS (matin et soir), seconde relance, consentement du patient | Cahier 5 · Dossier | ✅ |
 
 ### Espace médecin
 
@@ -107,8 +107,8 @@ Légende : ✅ disponible dans le MVP · 🟡 partiel · ⏳ prévu
 | Seuils d'alerte réglables patient par patient | Dossier | ✅ |
 | Cloisonnement : chaque médecin ne voit que ses patients | Dossier | ✅ |
 | Indicateurs de régularité (mesures faites, traitement pris) | Dossier | 🟡 |
-| Notification au médecin à chaque nouvelle mesure | Cahier 5 | ⏳ |
-| Notification au patient à chaque nouveau conseil | Cahier 5 | 🟡 |
+| Notification au médecin à chaque nouvelle mesure (alerte si niveau rouge), et si un patient ne mesure plus depuis 72 h | Cahier 5 | ✅ |
+| Notification au patient à chaque nouveau conseil (dans l'application et en push) | Cahier 5 | ✅ |
 | Voir d'autres médecins en ligne (orientation, avis) | Cahier 4.3 | ⏳ |
 
 ### Plateforme
@@ -117,8 +117,9 @@ Légende : ✅ disponible dans le MVP · 🟡 partiel · ⏳ prévu
 |---|---|---|
 | Application web installable (PWA), mobile et ordinateur | — | ✅ |
 | Rôles Patient et Médecin | Cahier 2 | ✅ |
-| Rôles Coordinateur (relances, tri des alertes) et Administrateur | Dossier | ⏳ |
-| Journal d'accès aux dossiers, limitation des tentatives de connexion | Dossier | ⏳ |
+| Rôle Coordinateur : liste de tous les patients à relancer, appel direct, suivi des relances, sans accès aux données cliniques détaillées | Dossier | ✅ |
+| Rôle Administrateur | Dossier | ⏳ |
+| Journal d'accès aux dossiers (visible par le patient et par le médecin), limitation des tentatives de connexion (5 échecs en 15 min) | Dossier | ✅ |
 | Sauvegardes régulières | Dossier | ⏳ |
 | Import Bluetooth depuis un tensiomètre validé (ESP32) | Dossier, phase 4 | ⏳ |
 | Analyses par IA : tendances, risque d'abandon, tri | Dossier | ⏳ |
@@ -238,6 +239,11 @@ npm run dev                    # http://localhost:3000
 | `SESSION_SECRET` | Secret de signature des sessions, 32 caractères aléatoires au minimum (`openssl rand -base64 48`) |
 | `DOCTOR_INVITE_CODE` | Code secret à remettre aux médecins pour créer leur compte |
 | `APP_TZ` | Fuseau horaire de « la mesure du jour » (défaut `Africa/Porto-Novo`) |
+| `COORDINATOR_INVITE_CODE` | Code d'invitation des coordinateurs (à défaut, `DOCTOR_INVITE_CODE`) ; inscription sur `/register/coordinateur` |
+| `CRON_SECRET` | Clé du planificateur qui appelle `/api/rappels` (16 caractères minimum). Sans elle, l'endpoint reste fermé |
+| `APP_URL` | Adresse publique ajoutée aux messages de rappel |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_SMS_FROM`, `TWILIO_WHATSAPP_FROM` | Envoi réel des rappels. Sans eux, les rappels sont seulement journalisés (mode simulé) |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Notifications push (clés générées par `npm run vapid`) |
 
 **Premier médecin** : ouvrir `/register/medecin` avec le code d'invitation. Les patients s'inscrivent ensuite sur `/register` et choisissent leur médecin.
 
@@ -249,6 +255,20 @@ npm run seed
 
 Crée `medecin.demo` et quatre patients (`patient.stable`, `patient.eleve`, `patient.alerte`, `patient.oubli`), mot de passe `Demo1234!`.
 
+## Rappels et notifications
+
+**Rappels de mesure.** Dans son profil, le patient choisit WhatsApp, SMS ou aucun canal, son numéro et deux heures (matin et soir), et donne son consentement. À l'heure choisie, un message l'invite à mesurer ; si aucune mesure n'est saisie, une relance part 3 heures plus tard. Les messages ne contiennent aucune valeur de santé. Chaque envoi est journalisé (table `rappel_envoi`) et ne peut partir qu'une fois par créneau.
+
+**Planificateur.** L'application ne planifie rien elle-même : un service externe (cron système, GitHub Actions, service de tâches planifiées de l'hébergeur) doit appeler toutes les 10 à 15 minutes :
+
+```bash
+curl -X POST https://<votre-domaine>/api/rappels -H "Authorization: Bearer $CRON_SECRET"
+```
+
+La réponse indique le nombre de messages envoyés, simulés et en échec, et le nombre d'alertes d'oubli créées pour les médecins.
+
+**Notifications.** Le médecin est notifié à chaque nouvelle mesure (type alerte si le niveau est rouge) et lorsqu'un patient n'a rien saisi depuis 72 h ; le patient l'est à chaque nouveau conseil. Elles apparaissent dans la page `/notifications` (cloche sur mobile) et, si les clés VAPID sont configurées et que l'utilisateur les active dans son profil, en notification push.
+
 ## Structure du dépôt
 
 ```
@@ -256,10 +276,12 @@ app/                 pages, layouts et actions serveur
   (app)/patient/     accueil, saisie, historique, conseils, profil
   (app)/medecin/     patients, alertes, conseils, dossier [id], profil
   login/ register/   authentification et inscriptions
+app/api/rappels/    point d'entrée du planificateur
 components/          interface : courbes SVG, onglets, simulateur, PWA…
-lib/                 base de données, authentification, règles d'alerte, statuts
+lib/                 base de données, authentification, règles d'alerte, statuts,
+                     rappels, messagerie (Twilio), notifications
 public/              manifeste PWA, service worker, icônes, page hors ligne
-scripts/             init-db.js (tables), seed.js (démonstration)
+scripts/             init-db.js (tables), seed.js (démonstration), vapid.js (clés push)
 tests/               test de bout en bout (Python)
 docs/                diagramme d'architecture et visuels
 ```
@@ -276,6 +298,8 @@ BASE_URL=http://localhost:3000 python3 tests/e2e.py
 ```
 
 La dernière ligne doit indiquer `ECHECS: aucun`.
+
+Un test dédié (`tests/feat2.py`) couvre le profil médical, le rôle coordinateur, la limitation des tentatives et le journal d'accès (il demande `DOCTOR_INVITE_CODE` dans son environnement). Un autre (`tests/feat.py`) couvre les rappels et les notifications : formulaire et validations, envoi simulé avec relance sans doublon, notification d'alerte au médecin. Il demande `CRON_SECRET=secret-de-test-0123456789` et `RAPPELS_SIMULATION_HEURE=1` dans l'environnement du serveur de test, et ne doit jamais tourner sur une base réelle.
 
 ## Sécurité et confidentialité
 
@@ -298,7 +322,7 @@ La dernière ligne doit indiquer `ECHECS: aucun`.
 | Phase | Contenu | État |
 |---|---|---|
 | 1 · Cadrage | Règles d'alerte avec le cardiologue, dictionnaire de données, maquettes, consentement | 🟡 maquettes faites, reste à valider |
-| 2 · Plateforme | Interfaces patient et médecin, règles, sécurité, rappels WhatsApp / SMS | 🟡 MVP livré, rappels à faire |
+| 2 · Plateforme | Interfaces patient et médecin, règles, sécurité, rappels WhatsApp / SMS, notifications | 🟡 MVP livré, rappels et notifications codés, à éprouver avec un vrai fournisseur |
 | 3 · Pilote | 20 à 30 patients volontaires, 8 à 12 semaines, indicateurs | ⏳ |
 | 4 · Mesure automatique | Tensiomètre validé en Bluetooth, import et contrôle de cohérence | ⏳ |
 | Ensuite | IA : tendances, risque d'abandon, priorisation | ⏳ |
