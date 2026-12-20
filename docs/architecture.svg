@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" font-family="Plus Jakarta Sans, Segoe UI, Helvetica, Arial, sans-serif">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3f8fc"/><stop offset="1" stop-color="#e3f0fc"/></linearGradient>
+<linearGradient id="hd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a2540"/><stop offset="1" stop-color="#0a5cb8"/></linearGradient>
+<filter id="sh" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0a2540" flood-opacity=".12"/></filter>
+<marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0a5cb8"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a9bb0"/></marker>
+</defs>
+<rect width="1280" height="760" rx="24" fill="url(#bg)"/>
+<rect x="0" y="0" width="1280" height="72" rx="24" fill="url(#hd)"/><rect y="40" width="1280" height="32" fill="url(#hd)"/>
+<text x="40" y="45" fill="#fff" font-size="22" font-weight="800">TensionTché — Architecture technique</text>
+<text x="1240" y="45" fill="#bcd7f5" font-size="14" font-weight="600" text-anchor="end">Programme MedIA · MVP</text>
+
+<!-- Colonnes -->
+<g font-size="12" font-weight="800" fill="#5b7088" letter-spacing="1.5">
+<text x="40" y="108">1 · CLIENTS</text><text x="360" y="108">2 · APPLICATION (SERVEUR)</text><text x="900" y="108">3 · DONNÉES</text></g>
+
+<!-- Clients -->
+<g filter="url(#sh)">
+<rect x="40" y="124" width="250" height="150" rx="16" fill="#fff" stroke="#cfe0f2"/>
+<rect x="40" y="124" width="6" height="150" rx="3" fill="#0a5cb8"/>
+<text x="64" y="156" font-size="16" font-weight="800" fill="#0a2540">Patient</text>
+<text x="64" y="178" font-size="13" fill="#4a6078">PWA mobile installable</text>
+<text x="64" y="206" font-size="12.5" fill="#4a6078">• Saisie tension, pouls, traitement</text>
+<text x="64" y="226" font-size="12.5" fill="#4a6078">• Courbes, historique, conseils</text>
+<text x="64" y="246" font-size="12.5" fill="#4a6078">• Barre d'onglets type application</text>
+<rect x="40" y="294" width="250" height="150" rx="16" fill="#fff" stroke="#cfe0f2"/>
+<rect x="40" y="294" width="6" height="150" rx="3" fill="#0a5cb8"/>
+<text x="64" y="326" font-size="16" font-weight="800" fill="#0a2540">Médecin</text>
+<text x="64" y="348" font-size="13" fill="#4a6078">Tableau de bord web (bureau / mobile)</text>
+<text x="64" y="376" font-size="12.5" fill="#4a6078">• Patients triés par priorité</text>
+<text x="64" y="396" font-size="12.5" fill="#4a6078">• Dossier, courbes, seuils par patient</text>
+<text x="64" y="416" font-size="12.5" fill="#4a6078">• Envoi de conseils</text>
+<rect x="40" y="464" width="250" height="110" rx="16" fill="#fff" stroke="#cfe0f2"/>
+<text x="64" y="496" font-size="14" font-weight="800" fill="#0a2540">Couche PWA</text>
+<text x="64" y="518" font-size="12.5" fill="#4a6078">manifest · service worker</text>
+<text x="64" y="538" font-size="12.5" fill="#4a6078">invite d'installation · page hors ligne</text>
+<text x="64" y="558" font-size="12.5" fill="#4a6078">vibration · mode standalone</text>
+</g>
+
+<!-- Application -->
+<g filter="url(#sh)">
+<rect x="360" y="124" width="470" height="450" rx="18" fill="#fff" stroke="#0a5cb8" stroke-width="1.5"/>
+<rect x="360" y="124" width="470" height="44" rx="18" fill="#0a5cb8"/><rect x="360" y="150" width="470" height="18" fill="#0a5cb8"/>
+<text x="384" y="152" font-size="15" font-weight="800" fill="#fff">Next.js 14 · App Router (JavaScript)</text>
+<text x="806" y="152" font-size="12" font-weight="700" fill="#bcd7f5" text-anchor="end">HTTPS</text>
+
+<rect x="384" y="186" width="200" height="70" rx="12" fill="#e3f0fc"/>
+<text x="400" y="212" font-size="13.5" font-weight="800" fill="#0a2540">Pages serveur (RSC)</text>
+<text x="400" y="232" font-size="12" fill="#4a6078">public · patient · médecin</text>
+<rect x="606" y="186" width="200" height="70" rx="12" fill="#e3f0fc"/>
+<text x="622" y="212" font-size="13.5" font-weight="800" fill="#0a2540">Actions serveur</text>
+<text x="622" y="232" font-size="12" fill="#4a6078">saisie · conseils · seuils</text>
+
+<rect x="384" y="272" width="200" height="70" rx="12" fill="#e3f0fc"/>
+<text x="400" y="298" font-size="13.5" font-weight="800" fill="#0a2540">Authentification</text>
+<text x="400" y="318" font-size="12" fill="#4a6078">bcrypt · JWT · cookie HttpOnly</text>
+<rect x="606" y="272" width="200" height="70" rx="12" fill="#e3f0fc"/>
+<text x="622" y="298" font-size="13.5" font-weight="800" fill="#0a2540">Contrôle d'accès</text>
+<text x="622" y="318" font-size="12" fill="#4a6078">rôle + lien patient ↔ médecin</text>
+
+<rect x="384" y="358" width="422" height="100" rx="12" fill="#fff5e5" stroke="#f0b95a"/>
+<text x="400" y="384" font-size="13.5" font-weight="800" fill="#7a4a00">Moteur de règles d'alerte</text>
+<text x="400" y="406" font-size="12" fill="#6b4a14">lib/rules.js · seuils par patient (défaut 140/90 · 180/110)</text>
+<text x="400" y="426" font-size="12" fill="#6b4a14">lib/statut.js · Alerte · À relancer · À surveiller · Stable</text>
+<text x="400" y="446" font-size="12" fill="#6b4a14">Symptômes ⇒ consigne d'urgence · valeurs impossibles refusées</text>
+
+<rect x="384" y="474" width="422" height="82" rx="12" fill="#e3f0fc"/>
+<text x="400" y="500" font-size="13.5" font-weight="800" fill="#0a2540">Interface</text>
+<text x="400" y="521" font-size="12" fill="#4a6078">Composants client légers : courbes SVG, simulateur, tri animé,</text>
+<text x="400" y="539" font-size="12" fill="#4a6078">recherche en direct, onglets · CSS sans bibliothèque</text>
+</g>
+
+<!-- Données -->
+<g filter="url(#sh)">
+<rect x="900" y="124" width="340" height="450" rx="18" fill="#fff" stroke="#cfe0f2"/>
+<text x="924" y="156" font-size="15" font-weight="800" fill="#0a2540">PostgreSQL</text>
+<text x="1216" y="156" font-size="12" font-weight="700" fill="#5b7088" text-anchor="end">schéma auto-créé</text>
+<g font-size="12.5">
+<rect x="924" y="176" width="292" height="84" rx="10" fill="#f3f8fc" stroke="#cfe0f2"/>
+<text x="938" y="198" font-weight="800" fill="#0a5cb8">utilisateur</text>
+<text x="938" y="218" fill="#4a6078">id · role (patient | medecin)</text>
+<text x="938" y="236" fill="#4a6078">identifiant · mdp_hash · prénom · nom</text>
+<rect x="924" y="274" width="292" height="104" rx="10" fill="#f3f8fc" stroke="#cfe0f2"/>
+<text x="938" y="296" font-weight="800" fill="#0a5cb8">patient</text>
+<text x="938" y="316" fill="#4a6078">utilisateur_id → médecin_id</text>
+<text x="938" y="334" fill="#4a6078">naissance · antécédents · traitements</text>
+<text x="938" y="352" fill="#4a6078">consentement_le · seuils orange / rouge</text>
+<rect x="924" y="392" width="292" height="84" rx="10" fill="#f3f8fc" stroke="#cfe0f2"/>
+<text x="938" y="414" font-weight="800" fill="#0a5cb8">mesure</text>
+<text x="938" y="434" fill="#4a6078">systole · diastole · pouls · symptômes</text>
+<text x="938" y="452" fill="#4a6078">traitement_pris · niveau · mesure_le</text>
+<rect x="924" y="490" width="292" height="66" rx="10" fill="#f3f8fc" stroke="#cfe0f2"/>
+<text x="938" y="512" font-weight="800" fill="#0a5cb8">conseil</text>
+<text x="938" y="532" fill="#4a6078">médecin → patient · texte · lu · date</text>
+</g></g>
+
+<!-- Flèches -->
+<g fill="none" stroke="#0a5cb8" stroke-width="2.2" marker-end="url(#ar)">
+<path d="M290 199 H350"/><path d="M290 369 H350"/>
+<path d="M830 349 H890"/></g>
+<g fill="#0a5cb8" font-size="11.5" font-weight="700"><text x="298" y="190">HTTPS</text><text x="298" y="360">HTTPS</text><text x="840" y="340">SQL</text></g>
+
+<!-- Évolutions -->
+<text x="40" y="620" font-size="12" font-weight="800" fill="#5b7088" letter-spacing="1.5">4 · ÉVOLUTIONS PRÉVUES (DOSSIER ET CAHIER DES CHARGES)</text>
+<g font-size="12.5" stroke-dasharray="6 5" fill="#fff" stroke="#8a9bb0" stroke-width="1.5">
+<rect x="40" y="636" width="280" height="88" rx="14"/><rect x="340" y="636" width="280" height="88" rx="14"/><rect x="640" y="636" width="280" height="88" rx="14"/><rect x="940" y="636" width="300" height="88" rx="14"/></g>
+<g font-size="13.5" font-weight="800" fill="#0a2540">
+<text x="58" y="663">Rappels et relances</text><text x="358" y="663">Tensiomètre Bluetooth</text><text x="658" y="663">Notifications push</text><text x="958" y="663">IA : tendances et priorités</text></g>
+<g font-size="12" fill="#4a6078">
+<text x="58" y="685">WhatsApp / SMS programmés,</text><text x="58" y="702">seconde relance, alerte équipe</text>
+<text x="358" y="685">ESP32 · import mesures validées</text><text x="358" y="702">contrôle de cohérence</text>
+<text x="658" y="685">Web Push : nouvelle mesure,</text><text x="658" y="702">nouveau conseil, alerte</text>
+<text x="958" y="685">tendance avant crise, risque d'abandon,</text><text x="958" y="702">tri — après collecte de données réelles</text></g>
+<g stroke="#8a9bb0" stroke-width="1.5" stroke-dasharray="4 4" fill="none" marker-end="url(#ag)">
+<path d="M180 636 V590 H360" /><path d="M480 636 V574"/><path d="M780 636 V574"/><path d="M1090 636 V574"/></g>
+</svg>
