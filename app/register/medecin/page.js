@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BoutonEnvoi from "@/components/BoutonEnvoi.js";
 import Icone from "@/components/Icone.js";
 import Messages from "@/components/Messages.js";
 import { inscrireMedecin } from "../../actions.js";
@@ -31,7 +32,7 @@ export default function InscriptionMedecin({ searchParams }) {
         <input id="mdp2" name="mdp2" type="password" autoComplete="new-password" required minLength={8} />
         <label htmlFor="code">Code d'invitation <span className="champ-aide">(remis par l'équipe du projet)</span></label>
         <input id="code" name="code" type="password" autoComplete="off" required />
-        <button className="btn btn-plein btn-grand btn-bloc" type="submit" style={{ marginTop: 20 }}>Créer mon compte</button>
+        <BoutonEnvoi attente="Création du compte…" style={{ marginTop: 20 }}>Créer mon compte</BoutonEnvoi>
       </form>
       <p className="lien-bas">Déjà inscrit ? <Link href="/login?role=medecin">Se connecter</Link></p>
     </section>

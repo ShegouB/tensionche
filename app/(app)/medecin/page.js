@@ -5,6 +5,7 @@ import { dateRelative, dateLongue, initiales } from "@/lib/dates.js";
 import { LIBELLE_STATUT } from "@/lib/statut.js";
 import Messages from "@/components/Messages.js";
 import Icone from "@/components/Icone.js";
+import RechercheLive from "@/components/RechercheLive.js";
 
 export const metadata = { title: "Mes patients" };
 export const dynamic = "force-dynamic";
@@ -62,11 +63,7 @@ export default async function EspaceMedecin({ searchParams }) {
           <div className="carte-tete" style={{ marginTop: 8, marginBottom: 0 }}>
             <span className="sous-titre-page">Tous mes patients ({tous.length})</span>
           </div>
-          <form className="recherche" action="/medecin" role="search">
-            {f !== "tous" && <input type="hidden" name="f" value={f} />}
-            <input type="text" name="q" defaultValue={q} placeholder="Rechercher un patient" aria-label="Rechercher un patient" />
-            <button type="submit" aria-label="Rechercher"><Icone n="search" size={20} /></button>
-          </form>
+          <RechercheLive defaut={q} filtre={f} />
           <div className="filtres" role="group" aria-label="Filtrer">
             <Link href={lien("tous")} className={f === "tous" ? "on" : ""}>Tous</Link>
             <Link href={lien("alerte")} className={f === "alerte" ? "on" : ""}>En alerte</Link>
@@ -89,7 +86,7 @@ export default async function EspaceMedecin({ searchParams }) {
                   </thead>
                   <tbody>
                     {liste.map((p) => (
-                      <tr key={p.id}>
+                      <tr key={p.id} data-nom={`${p.prenom} ${p.nom}`.toLowerCase()}>
                         <td><Link href={`/medecin/${p.id}`} className="nom"><span className={`av ${AV[p.statut.code]}`}>{initiales(p.prenom, p.nom)}</span>{p.prenom} {p.nom}</Link></td>
                         <td><span className={`badge badge-${p.statut.code}`}>{LIBELLE_STATUT[p.statut.code]}</span></td>
                         <td><b>{p.derniere ? `${p.derniere.systole}/${p.derniere.diastole}` : "—"}</b></td>

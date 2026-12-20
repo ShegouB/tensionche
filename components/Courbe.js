@@ -36,10 +36,10 @@ export default function Courbe({ mesures, seuils, rouge = false }) {
             {rouge && <line x1={gauche} x2={W - droite} y1={y(seuils.seuil_sys_rouge)} y2={y(seuils.seuil_sys_rouge)} className="seuil-rouge" />}
           </>
         )}
-        <path d={ligne(sys)} className="ligne-sys" />
-        <path d={ligne(dia)} className="ligne-dia" />
+        <path d={ligne(sys)} className="ligne-sys" pathLength="1" />
+        <path d={ligne(dia)} className="ligne-dia" pathLength="1" />
         {mesures.map((m, i) => (
-          <g key={i}>
+          <g key={i} className="pts" style={{ "--k": i / Math.max(1, n) }}>
             <circle cx={x(i)} cy={y(m.systole)} r={n > 20 ? 3 : 4.5} className={`pt pt-${m.niveau}`}>
               <title>{`${dateCourte(m.mesure_le)} : ${m.systole}/${m.diastole}`}</title>
             </circle>

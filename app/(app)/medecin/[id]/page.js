@@ -10,6 +10,7 @@ import Courbe from "@/components/Courbe.js";
 import Periode from "@/components/Periode.js";
 import Messages from "@/components/Messages.js";
 import Icone from "@/components/Icone.js";
+import BoutonEnvoi from "@/components/BoutonEnvoi.js";
 import { envoyerConseil, modifierSeuils } from "@/app/actions.js";
 
 export const dynamic = "force-dynamic";
@@ -117,7 +118,7 @@ export default async function DossierPatient({ params, searchParams }) {
               <label htmlFor="texte" className="sr">Votre conseil au patient</label>
               <textarea id="texte" name="texte" maxLength={1000} required placeholder="Votre conseil au patient…" style={{ marginTop: 12 }} />
               <p className="champ-aide" style={{ margin: "6px 0 0" }}>Exemples : {MODELES.join(" · ")}</p>
-              <button className="btn btn-plein btn-bloc" type="submit" style={{ marginTop: 12 }}>Envoyer au patient</button>
+              <BoutonEnvoi attente="Envoi…" style={{ marginTop: 12 }}>Envoyer au patient</BoutonEnvoi>
             </form>
             {cr.rows.length > 0 && (
               <div style={{ marginTop: 16, display: "grid", gap: 10 }}>
@@ -142,7 +143,7 @@ export default async function DossierPatient({ params, searchParams }) {
                 <div><label htmlFor="seuil_sys_rouge">Systole rouge</label><input id="seuil_sys_rouge" name="seuil_sys_rouge" type="number" inputMode="numeric" defaultValue={p.seuil_sys_rouge} required /></div>
                 <div><label htmlFor="seuil_dia_rouge">Diastole rouge</label><input id="seuil_dia_rouge" name="seuil_dia_rouge" type="number" inputMode="numeric" defaultValue={p.seuil_dia_rouge} required /></div>
               </div>
-              <button className="btn btn-contour btn-bloc" type="submit" style={{ marginTop: 14 }}>Enregistrer les seuils</button>
+              <BoutonEnvoi attente="Enregistrement…" className="btn btn-contour btn-bloc" style={{ marginTop: 14 }}>Enregistrer les seuils</BoutonEnvoi>
             </form>
           </section>
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BoutonEnvoi from "@/components/BoutonEnvoi.js";
 import Messages from "@/components/Messages.js";
 import Marque from "@/components/Marque.js";
 import Icone from "@/components/Icone.js";
@@ -34,7 +35,7 @@ export default function Login({ searchParams }) {
             <input id="identifiant" name="identifiant" type="text" autoComplete="username" autoCapitalize="none" required placeholder="votre.identifiant" />
             <label htmlFor="mdp">Mot de passe</label>
             <input id="mdp" name="mdp" type="password" autoComplete="current-password" required />
-            <button className="btn btn-plein btn-grand btn-bloc" type="submit" style={{ marginTop: 24 }}>Se connecter</button>
+            <BoutonEnvoi attente="Connexion…" style={{ marginTop: 24 }}>Se connecter</BoutonEnvoi>
           </form>
           <p className="lien-bas">
             Nouveau ? <Link href={medecin ? "/register/medecin" : "/register"}>Créer mon compte{medecin ? " médecin" : ""}</Link>

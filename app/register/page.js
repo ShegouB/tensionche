@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BoutonEnvoi from "@/components/BoutonEnvoi.js";
 import Icone from "@/components/Icone.js";
 import { initiales } from "@/lib/dates.js";
 import Messages from "@/components/Messages.js";
@@ -69,7 +70,7 @@ export default async function InscriptionPatient({ searchParams }) {
               traitant pour assurer mon suivi.
             </span>
           </label>
-          <button className="btn btn-plein btn-grand btn-bloc" type="submit" style={{ marginTop: 20 }}>Créer mon compte</button>
+          <BoutonEnvoi attente="Création du compte…" style={{ marginTop: 20 }}>Créer mon compte</BoutonEnvoi>
         </form>
       )}
       <p className="lien-bas">Déjà inscrit ? <Link href="/login">Se connecter</Link></p>

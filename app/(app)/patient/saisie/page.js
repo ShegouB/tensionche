@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireRole } from "@/lib/auth.js";
 import { query } from "@/lib/db.js";
 import Stepper from "@/components/Stepper.js";
+import BoutonEnvoi from "@/components/BoutonEnvoi.js";
 import Messages from "@/components/Messages.js";
 import Icone from "@/components/Icone.js";
 import { saisirMesure } from "@/app/actions.js";
@@ -51,7 +52,7 @@ export default async function Saisie({ searchParams }) {
           </div>
         </div>
         <div className="bas-fixe">
-          <button className="btn btn-plein btn-grand btn-bloc" type="submit">Enregistrer ma mesure</button>
+          <BoutonEnvoi attente="Enregistrement…">Enregistrer ma mesure</BoutonEnvoi>
         </div>
       </form>
     </>

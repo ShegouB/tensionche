@@ -23,6 +23,25 @@ Next.js 14 + PostgreSQL. Prévue pour Vercel + Neon.
 
 **Pas encore dans le MVP** : rappels WhatsApp/SMS, rôles coordinateur et administrateur, bilans (rénal, hépatique, lipidique), IMC, série de jours, Bluetooth, sauvegardes automatiques, limitation des tentatives de connexion.
 
+## Déploiement sur Vercel (environ 15 minutes)
+
+1. **GitHub** : créez un dépôt (privé de préférence) et poussez ce dossier.
+   ```
+   git init && git add . && git commit -m "MVP TensionTché"
+   git branch -M main
+   git remote add origin https://github.com/VOTRE-COMPTE/tensiosuivi.git
+   git push -u origin main
+   ```
+2. **Vercel** : « Add New… > Project », importez le dépôt. Framework détecté : Next.js. Ne déployez pas encore (ou déployez, la base viendra après).
+3. **Base de données** : dans le projet Vercel, onglet **Storage > Create Database > Neon (Postgres)**, connectez-la au projet. Vercel ajoute la variable `DATABASE_URL` (si le nom diffère, par exemple `POSTGRES_URL`, créez `DATABASE_URL` avec la même valeur).
+4. **Variables d'environnement** (Settings > Environment Variables), pour Production :
+   - `SESSION_SECRET` : une chaîne aléatoire d'au moins 32 caractères (par exemple `openssl rand -base64 48`).
+   - `DOCTOR_INVITE_CODE` : le code secret à donner aux médecins pour créer leur compte.
+   - `APP_TZ` : `Africa/Porto-Novo` (facultatif, c'est la valeur par défaut).
+5. **Redéployez** (Deployments > Redeploy). Les tables se créent toutes seules à la première visite.
+6. **Premier médecin** : ouvrez `/register/medecin` avec le code d'invitation. Les patients s'inscrivent ensuite sur `/register`.
+7. **Installation** : sur mobile, une fiche « Installer TensionTché » apparaît d'elle-même (une fois par semaine au plus, fermable). Sur iPhone, elle explique Partager > Sur l'écran d'accueil. Le profil propose aussi l'installation. Chrome décide seul d'autoriser l'installation selon l'usage du site.
+
 ## Données de démonstration (facultatif, jamais en production avec de vrais patients)
 
 ```

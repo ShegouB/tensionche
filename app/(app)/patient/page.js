@@ -8,6 +8,8 @@ import Courbe from "@/components/Courbe.js";
 import Periode from "@/components/Periode.js";
 import Messages from "@/components/Messages.js";
 import Icone from "@/components/Icone.js";
+import Compte from "@/components/Compte.js";
+import Vibre from "@/components/Vibre.js";
 
 export const metadata = { title: "Mon suivi" };
 export const dynamic = "force-dynamic";
@@ -63,9 +65,10 @@ export default async function AccueilPatient({ searchParams }) {
       <Messages searchParams={searchParams} />
 
       {retour && (
-        <div className={`alerte retour-${searchParams.r}`} role="status">
-          <strong>{retour.titre}</strong>
-          {retour.texte}
+        <div className={`alerte retour retour-${searchParams.r}`} role="status">
+          <span className={`retour-ico ico-${searchParams.r}`}><Icone n={searchParams.r === "vert" ? "check" : "warn"} size={24} w={2.8} /></span>
+          <div><strong>{retour.titre}</strong>{retour.texte}</div>
+          <Vibre motif={searchParams.r === "rouge" ? [90, 60, 90] : [40]} />
         </div>
       )}
 
@@ -88,7 +91,7 @@ export default async function AccueilPatient({ searchParams }) {
           </div>
           {derniere ? (
             <>
-              <div className="valeur">{derniere.systole}/{derniere.diastole}<span>mmHg</span></div>
+              <div className="valeur"><Compte v={derniere.systole} />/<Compte v={derniere.diastole} /><span>mmHg</span></div>
               <p className="doux" style={{ fontSize: ".85rem", marginTop: 8 }}>
                 {dateRelative(derniere.mesure_le)}{derniere.pouls ? ` · pouls ${derniere.pouls}` : ""}
               </p>
@@ -99,9 +102,9 @@ export default async function AccueilPatient({ searchParams }) {
         </section>
 
         <div className="chiffres">
-          <div className="chiffre"><b>{sept.n}</b><span>mesures sur 7 jours</span></div>
+          <div className="chiffre"><b><Compte v={sept.n} /></b><span>mesures sur 7 jours</span></div>
           <div className="chiffre"><b>{sept.pris}/{sept.n}</b><span>traitement pris</span></div>
-          <div className="chiffre chiffre-or"><b>{serie} j</b><span>{serie > 1 ? "de suite, bravo" : "de suite"}</span></div>
+          <div className="chiffre chiffre-or"><b><Compte v={serie} /> j</b><span>{serie > 1 ? "de suite, bravo" : "de suite"}</span></div>
         </div>
       </div>
 
