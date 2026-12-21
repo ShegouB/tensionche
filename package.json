@@ -9,7 +9,8 @@
     "start": "next start",
     "init-db": "node scripts/init-db.js",
     "seed": "node scripts/seed.js",
-    "vapid": "node scripts/vapid.js"
+    "vapid": "node scripts/vapid.js",
+    "admin": "node scripts/creer-admin.js"
   },
   "dependencies": {
     "@fontsource/plus-jakarta-sans": "^5.3.1",

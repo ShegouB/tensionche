@@ -20,6 +20,10 @@ const COORD = [
   { href: "/coordination", label: "À relancer", icone: "ppl", badge: "relances" },
   { href: "/coordination/profil", label: "Profil", icone: "user" },
 ];
+const ADMIN = [
+  { href: "/admin", label: "Administration", icone: "ppl" },
+  { href: "/admin/profil", label: "Profil", icone: "user" },
+];
 const SOUS = ["alertes", "conseils", "profil", "historique", "saisie", "notifications"];
 
 function actif(chemin, href) {
@@ -34,7 +38,7 @@ function actif(chemin, href) {
 
 export default function Nav({ role, badges = {}, variante }) {
   const chemin = usePathname() || "";
-  const items = role === "medecin" ? MEDECIN : role === "coordinateur" ? COORD : PATIENT;
+  const items = role === "medecin" ? MEDECIN : role === "coordinateur" ? COORD : role === "admin" ? ADMIN : PATIENT;
   return (
     <nav className={variante === "onglets" ? "onglets" : "menu-lateral"} aria-label="Navigation principale">
       {(variante === "lateral" ? [...items.slice(0, -1), { href: "/notifications", label: "Notifications", icone: "bell", badge: "notifs" }, items[items.length - 1]] : items).map((it) => {

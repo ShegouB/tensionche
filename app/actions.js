@@ -109,11 +109,12 @@ export async function connexion(fd) {
   const mdp = String(fd.get("mdp") ?? "");
   const ip = adresseIp();
   if (await connexionBloquee(identifiant, ip)) retour("/login", "erreur", MESSAGE_BLOCAGE);
-  const r = await query("SELECT id, role, mdp_hash FROM utilisateur WHERE identifiant = $1", [identifiant]);
+  const r = await query("SELECT id, role, mdp_hash, actif FROM utilisateur WHERE identifiant = $1", [identifiant]);
   const u = r.rows[0];
   const ok = await bcrypt.compare(mdp, u ? u.mdp_hash : MDP_FACTICE);
   await noterTentative(identifiant, ip, Boolean(u && ok));
   if (!u || !ok) retour("/login", "erreur", "Identifiant ou mot de passe incorrect.");
+  if (!u.actif) retour("/login", "erreur", "Ce compte est désactivé. Contactez l'équipe du projet.");
   await createSession(u.id);
   redirect(accueilDe(u.role));
 }
@@ -318,4 +319,29 @@ export async function ajouterBilan(fd) {
   );
   await tracer(user.id, "bilan", patientId);
   retour(base, "ok", "Bilan enregistré.");
+}
+
+// ---------- Administrateur ----------
+export async function basculerCompte(fd) {
+  const user = await requireRole("admin");
+  const id = entier(fd, "id");
+  const actif = fd.get("actif") === "1";
+  if (id === user.id) retour("/admin", "erreur", "Vous ne pouvez pas désactiver votre propre compte.");
+  const r = await query("UPDATE utilisateur SET actif = $1 WHERE id = $2 AND role <> 'admin'", [actif, id]);
+  if (!r.rowCount) retour("/admin", "erreur", "Compte introuvable.");
+  await tracer(user.id, actif ? "compte_active" : "compte_desactive", id);
+  retour("/admin", "ok", actif ? "Compte réactivé." : "Compte désactivé : la personne ne peut plus se connecter.");
+}
+
+export async function changerMedecin(fd) {
+  const user = await requireRole("admin");
+  const patientId = entier(fd, "patient_id");
+  const medecinId = entier(fd, "medecin_id");
+  const m = await query("SELECT 1 FROM utilisateur WHERE id = $1 AND role = 'medecin' AND actif", [medecinId]);
+  if (!m.rows.length) retour("/admin", "erreur", "Médecin introuvable.");
+  const r = await query("UPDATE patient SET medecin_id = $1 WHERE utilisateur_id = $2", [medecinId, patientId]);
+  if (!r.rowCount) retour("/admin", "erreur", "Patient introuvable.");
+  await tracer(user.id, "medecin_change", patientId);
+  await notifier(medecinId, { type: "patient", titre: "Nouveau patient", texte: "Un patient vous a été attribué.", lien: `/medecin/${patientId}` });
+  retour("/admin", "ok", "Médecin référent modifié.");
 }

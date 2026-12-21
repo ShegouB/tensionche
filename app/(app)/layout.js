@@ -21,6 +21,8 @@ export default async function CoqueApp({ children }) {
   if (user.role === "patient") {
     const r = await query("SELECT count(*)::int AS n FROM conseil WHERE patient_id = $1 AND NOT lu", [user.id]);
     badges.conseils = r.rows[0].n;
+  } else if (user.role === "admin") {
+    // pas de pastille pour l'administrateur
   } else if (user.role === "coordinateur") {
     const patients = await listerTousPatients();
     badges.relances = patients.filter((p) => ["rouge", "orange", "relance"].includes(p.statut.code)).length;
