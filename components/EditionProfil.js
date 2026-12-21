@@ -8,8 +8,8 @@ export default function EditionProfil({ user }) {
         <h2 style={{ marginBottom: 12 }}>Mes informations</h2>
         <form action={modifierIdentite}>
           <div className="deux">
-            <div><label htmlFor="prenom">Prénom</label><input id="prenom" name="prenom" defaultValue={user.prenom} maxLength={60} required autoComplete="given-name" /></div>
-            <div><label htmlFor="nom">Nom</label><input id="nom" name="nom" defaultValue={user.nom} maxLength={60} required autoComplete="family-name" /></div>
+            <div><label htmlFor="prenom">Prénom</label><input id="prenom" name="prenom" type="text" defaultValue={user.prenom} maxLength={60} required autoComplete="given-name" /></div>
+            <div><label htmlFor="nom">Nom</label><input id="nom" name="nom" type="text" defaultValue={user.nom} maxLength={60} required autoComplete="family-name" /></div>
           </div>
           <button type="submit" className="btn btn-contour btn-bloc" style={{ marginTop: 14 }}>Enregistrer</button>
         </form>

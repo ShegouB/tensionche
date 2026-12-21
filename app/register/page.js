@@ -4,6 +4,7 @@ import Icone from "@/components/Icone.js";
 import { initiales } from "@/lib/dates.js";
 import Messages from "@/components/Messages.js";
 import { query } from "@/lib/db.js";
+import Etapes from "@/components/Etapes.js";
 import { inscrirePatient } from "../actions.js";
 
 export const metadata = { title: "Créer un compte patient" };
@@ -25,6 +26,8 @@ export default async function InscriptionPatient({ searchParams }) {
         </div>
       ) : (
         <form action={inscrirePatient}>
+          <Etapes labels={["Compte", "Médecin", "Santé"]}>
+          <div>
           <div className="deux">
             <div>
               <label htmlFor="prenom">Prénom</label>
@@ -44,6 +47,8 @@ export default async function InscriptionPatient({ searchParams }) {
           <label htmlFor="mdp2">Confirmer le mot de passe</label>
           <input id="mdp2" name="mdp2" type="password" autoComplete="new-password" required minLength={8} />
 
+          </div>
+          <div>
           <div className="titre-section">Mon médecin traitant</div>
           <div className="choix-liste" role="radiogroup" aria-label="Mon médecin traitant">
             {medecins.map((m) => (
@@ -56,6 +61,8 @@ export default async function InscriptionPatient({ searchParams }) {
             ))}
           </div>
 
+          </div>
+          <div>
           <label htmlFor="date_naissance">Date de naissance <span className="champ-aide">(facultatif)</span></label>
           <input id="date_naissance" name="date_naissance" type="date" />
           <label htmlFor="antecedents">Antécédents médicaux <span className="champ-aide">(facultatif)</span></label>
@@ -71,6 +78,8 @@ export default async function InscriptionPatient({ searchParams }) {
             </span>
           </label>
           <BoutonEnvoi attente="Création du compte…" style={{ marginTop: 20 }}>Créer mon compte</BoutonEnvoi>
+          </div>
+          </Etapes>
         </form>
       )}
       <p className="lien-bas">Déjà inscrit ? <Link href="/login">Se connecter</Link></p>

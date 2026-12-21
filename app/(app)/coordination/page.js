@@ -6,6 +6,7 @@ import { dateRelative, initiales } from "@/lib/dates.js";
 import { LIBELLE_STATUT } from "@/lib/statut.js";
 import { enregistrerRelance } from "@/app/actions.js";
 import Messages from "@/components/Messages.js";
+import Icone from "@/components/Icone.js";
 import BoutonEnvoi from "@/components/BoutonEnvoi.js";
 
 export const metadata = { title: "Patients à relancer" };
@@ -47,18 +48,20 @@ export default async function Coordination({ searchParams }) {
                 </div>
                 <span className={`badge badge-${p.statut.code}`}>{LIBELLE_STATUT[p.statut.code]}</span>
               </div>
-              <p className="doux" style={{ margin: "10px 0 4px" }}>
+              <p className="doux relance-raison">
                 {p.statut.raison}{p.derniere ? ` · dernière mesure ${dateRelative(p.derniere.mesure_le).toLowerCase()}` : " · aucune mesure"}
               </p>
-              <p style={{ margin: "0 0 10px" }}>
-                {p.telephone ? <a className="lien-voir" href={`tel:${p.telephone}`}>Appeler {p.telephone}</a> : <span className="doux">Numéro non renseigné</span>}
-                {r && <span className="doux"> · dernière relance {dateRelative(r.cree_le).toLowerCase()}{r.note ? ` : ${r.note}` : ""}</span>}
-              </p>
+              {r && <p className="doux relance-derniere">Dernière relance {dateRelative(r.cree_le).toLowerCase()}{r.note ? ` : ${r.note}` : ""}</p>}
               <form action={enregistrerRelance} className="relance-form">
                 <input type="hidden" name="patient_id" value={p.id} />
                 <label htmlFor={`note-${p.id}`} className="sr">Note de relance pour {p.prenom} {p.nom}</label>
-                <input id={`note-${p.id}`} name="note" type="text" maxLength={300} placeholder="Note (facultatif) : appelé, rappelé demain…" />
-                <BoutonEnvoi attente="Enregistrement…" className="btn btn-contour">Relance faite</BoutonEnvoi>
+                <input id={`note-${p.id}`} name="note" type="text" maxLength={300} placeholder="Note (facultatif)" />
+                <div className="relance-actions">
+                  {p.telephone
+                    ? <a className="btn btn-plein" href={`tel:${p.telephone}`}><Icone n="phone" size={20} /> Appeler</a>
+                    : <span className="btn btn-contour relance-sans-tel" aria-disabled="true">Numéro non renseigné</span>}
+                  <BoutonEnvoi attente="Enregistrement…" className="btn btn-contour">Relance faite</BoutonEnvoi>
+                </div>
               </form>
             </section>
           );

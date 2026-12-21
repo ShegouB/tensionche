@@ -306,7 +306,7 @@ BASE_URL=http://localhost:3000 python3 tests/e2e.py
 
 La dernière ligne doit indiquer `ECHECS: aucun`.
 
-Un test (`tests/feat4.py`) couvre la modification du profil, et `tests/debord.py` vérifie l'absence de débordement horizontal à 390 px. Un test (`tests/feat3.py`) couvre le rôle administrateur. Un test dédié (`tests/feat2.py`) couvre le profil médical, le rôle coordinateur, la limitation des tentatives et le journal d'accès (il demande `DOCTOR_INVITE_CODE` dans son environnement). Un autre (`tests/feat.py`) couvre les rappels et les notifications : formulaire et validations, envoi simulé avec relance sans doublon, notification d'alerte au médecin. Il demande `CRON_SECRET=secret-de-test-0123456789` et `RAPPELS_SIMULATION_HEURE=1` dans l'environnement du serveur de test, et ne doit jamais tourner sur une base réelle.
+Un test (`tests/feat5.py`) couvre l'inscription patient en trois étapes. Un test (`tests/feat4.py`) couvre la modification du profil, et `tests/debord.py` vérifie l'absence de débordement horizontal à 390 px. Un test (`tests/feat3.py`) couvre le rôle administrateur. Un test dédié (`tests/feat2.py`) couvre le profil médical, le rôle coordinateur, la limitation des tentatives et le journal d'accès (il demande `DOCTOR_INVITE_CODE` dans son environnement). Un autre (`tests/feat.py`) couvre les rappels et les notifications : formulaire et validations, envoi simulé avec relance sans doublon, notification d'alerte au médecin. Il demande `CRON_SECRET=secret-de-test-0123456789` et `RAPPELS_SIMULATION_HEURE=1` dans l'environnement du serveur de test, et ne doit jamais tourner sur une base réelle.
 
 ## Sécurité et confidentialité
 

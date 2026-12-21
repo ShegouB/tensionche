@@ -927,3 +927,28 @@ html, body { max-width: 100%; overflow-x: clip; }
 .defi-fait .serie-jours em { color: var(--doux); }
 .defi-fait .serie-jours span:not(.ok) { background: #e4edf6; }
 .defi-fait .defi-ecg { opacity: .35; }
+
+/* ---------- champs sans type, avatar du profil, inscription en étapes ---------- */
+input:not([type]) { width: 100%; min-height: 52px; padding: 12px 16px; font: inherit; font-size: 1rem; border: 1px solid #c3d5e8; border-radius: 16px; background: #fff; color: var(--texte); }
+.profil-tete span { color: var(--doux); }
+.profil-tete span.av { color: #fff; font-size: 1.3rem; }
+.etapes-barre { list-style: none; display: flex; gap: 8px; padding: 0; margin: 18px 0 6px; }
+.etapes-barre li { flex: 1; display: flex; align-items: center; gap: 8px; font-size: .82rem; font-weight: 800; color: var(--doux); padding-top: 10px; border-top: 4px solid #d6e3f0; transition: border-color .25s, color .25s; }
+.etapes-barre li span { width: 24px; height: 24px; border-radius: 50%; background: #e4edf6; display: inline-flex; align-items: center; justify-content: center; font-size: .75rem; }
+.etapes-barre li.on { color: var(--bleu); border-color: var(--bleu); }
+.etapes-barre li.on span { background: var(--bleu); color: #fff; }
+.etapes-barre li.fait { color: #0b6f62; border-color: var(--teal); }
+.etapes-barre li.fait span { background: #c8f2ea; color: #0b6f62; }
+.etapes-nav { display: flex; gap: 10px; margin-top: 18px; }
+.etapes-nav .btn { flex: 1; }
+
+.carte-relance { border-radius: 24px; }
+.relance-raison { margin: 10px 0 4px; }
+.relance-derniere { margin: 0 0 4px; font-size: .88rem; }
+.carte-relance .relance-form { display: grid; gap: 10px; margin-top: 10px; }
+.relance-actions { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
+.relance-actions .btn { width: 100%; justify-content: center; min-height: 48px; }
+.relance-sans-tel { opacity: .6; font-size: .85rem; text-align: center; }
+/* administration : cartes arrondies et champs cohérents */
+.stat { border-radius: 22px; }
+.table-hist select { width: 100%; }
