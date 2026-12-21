@@ -47,11 +47,11 @@ export default async function Admin({ searchParams }) {
             <tbody>
               {comptes.rows.map((c) => (
                 <tr key={c.id}>
-                  <td><b>{c.prenom} {c.nom}</b>{!c.actif && <span className="badge badge-relance" style={{ marginLeft: 8 }}>Désactivé</span>}</td>
-                  <td>{ROLES[c.role]}</td>
-                  <td className="doux">{c.identifiant}</td>
-                  <td className="doux">{dateRelative(c.cree_le)}</td>
-                  <td>
+                  <td data-l="Nom"><b>{c.prenom} {c.nom}</b>{!c.actif && <span className="badge badge-relance" style={{ marginLeft: 8 }}>Désactivé</span>}</td>
+                  <td data-l="Rôle">{ROLES[c.role]}</td>
+                  <td className="doux" data-l="Identifiant">{c.identifiant}</td>
+                  <td className="doux" data-l="Créé">{dateRelative(c.cree_le)}</td>
+                  <td className="act">
                     <form action={basculerCompte}>
                       <input type="hidden" name="id" value={c.id} />
                       <input type="hidden" name="actif" value={c.actif ? "0" : "1"} />
@@ -73,8 +73,8 @@ export default async function Admin({ searchParams }) {
             <tbody>
               {patients.rows.map((p) => (
                 <tr key={p.id}>
-                  <td><b>{p.prenom} {p.nom}</b></td>
-                  <td colSpan={2}>
+                  <td data-l="Patient"><b>{p.prenom} {p.nom}</b></td>
+                  <td colSpan={2} className="act">
                     <form action={changerMedecin} className="relance-form">
                       <input type="hidden" name="patient_id" value={p.id} />
                       <label htmlFor={`med-${p.id}`} className="sr">Médecin référent de {p.prenom} {p.nom}</label>

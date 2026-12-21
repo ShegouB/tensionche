@@ -49,6 +49,12 @@ export default async function AccueilPatient({ searchParams }) {
   const fait = jr.rows[0].fait;
   const sept = sr.rows[0];
   const serie = serieJours(dr.rows.map((r) => r.mesure_le));
+  const cle = (d) => new Intl.DateTimeFormat("fr-CA", { timeZone: TZ }).format(d);
+  const jours = new Set(dr.rows.map((r) => cle(new Date(r.mesure_le))));
+  const sept_jours = Array.from({ length: 7 }, (_, i) => cle(new Date(Date.now() - (6 - i) * 86400000))).map((k) => jours.has(k));
+  const heure = Number(new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, hour: "numeric", hour12: false }).format(new Date()));
+  const salut = heure >= 18 || heure < 5 ? "Bonsoir" : "Bonjour";
+  const creneau = heure >= 14 ? "du soir" : "du matin";
   const derniere = mesures[0] ?? (await query("SELECT * FROM mesure WHERE patient_id = $1 ORDER BY mesure_le DESC LIMIT 1", [user.id])).rows[0];
   const retour = MESSAGES[searchParams?.r];
 
@@ -57,7 +63,7 @@ export default async function AccueilPatient({ searchParams }) {
       <div className="entete-page">
         <span className="av av-bleu av-grand" style={{ width: 48, height: 48, fontSize: "1rem" }}>{initiales(user.prenom, user.nom)}</span>
         <div className="texte">
-          <h1>Bonjour, {user.prenom}</h1>
+          <h1>{salut}, {user.prenom}</h1>
           <div className="sous">{dateLongue()}</div>
         </div>
       </div>
@@ -73,11 +79,16 @@ export default async function AccueilPatient({ searchParams }) {
       )}
 
       <div className={`defi${fait ? " defi-fait" : ""}`}>
+        <svg className="defi-ecg" viewBox="0 0 390 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70h90l14-34 22 66 18-48 12 16h60l14-30 22 58 16-44h122" /></svg>
         <small>
           <Icone n={fait ? "check" : "clock"} size={16} w={2.6} />
-          {fait ? "Mesure du jour enregistrée" : "Mesure du jour à faire"}
+          {fait ? "Mesure du jour enregistrée" : `Mesure ${creneau} à faire`}
         </small>
         <h2>{fait ? "Merci, votre médecin a bien reçu votre mesure." : "Prenez 5 minutes de repos, puis mesurez."}</h2>
+        <div className="serie-jours" role="img" aria-label={`Mesures des 7 derniers jours : ${sept_jours.filter(Boolean).length} sur 7`}>
+          {sept_jours.map((ok, i) => <span key={i} className={ok ? "ok" : ""}>{ok ? <Icone n="check" size={14} w={3} /> : null}</span>)}
+          {serie > 1 && <em>{serie} jours de suite</em>}
+        </div>
         <Link href="/patient/saisie" className={`btn btn-grand ${fait ? "btn-contour" : "btn-blanc"}`}>
           <Icone n="plus" size={20} w={2.6} /> {fait ? "Saisir une autre mesure" : "Saisir ma mesure"}
         </Link>

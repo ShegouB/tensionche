@@ -5,11 +5,13 @@ import { LIBELLE_ACTION } from "@/lib/journal.js";
 import { deconnexion } from "@/app/actions.js";
 import InstallLigne from "@/components/InstallLigne.js";
 import Icone from "@/components/Icone.js";
+import EditionProfil from "@/components/EditionProfil.js";
+import Messages from "@/components/Messages.js";
 
 export const metadata = { title: "Mon profil" };
 export const dynamic = "force-dynamic";
 
-export default async function ProfilMedecin() {
+export default async function ProfilMedecin({ searchParams }) {
   const user = await requireRole("medecin");
   const r = await query("SELECT count(*)::int AS n FROM patient WHERE medecin_id = $1", [user.id]);
   const j = (await query(
@@ -21,6 +23,8 @@ export default async function ProfilMedecin() {
         <span className="av av-bleu av-grand">{initiales(user.prenom, user.nom)}</span>
         <div><h1>Dr {user.prenom} {user.nom}</h1><span>Médecin</span></div>
       </div>
+      <Messages searchParams={searchParams} />
+      <EditionProfil user={user} />
       <section className="carte">
         <dl className="dl">
           <div><dt>Patients suivis</dt><dd>{r.rows[0].n}</dd></div>

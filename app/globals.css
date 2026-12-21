@@ -861,3 +861,69 @@ input[type=date] { width: 100%; min-height: 52px; padding: 12px 16px; font: inhe
 .stat b { font-size: 1.9rem; color: var(--bleu); line-height: 1.1; }
 .stat span { color: var(--doux); font-size: .88rem; font-weight: 600; }
 .relance-form select { flex: 1; min-width: 200px; min-height: 44px; padding: 8px 12px; font: inherit; border: 1px solid #c3d5e8; border-radius: 14px; background: #fff; }
+
+/* ---------- anti-débordement et tableaux en cartes sur mobile ---------- */
+html, body { max-width: 100%; overflow-x: clip; }
+.pile { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.grille-2 { grid-template-columns: minmax(0, 1fr); }
+.grille-2 > *, .pile > *, main section, main .carte { min-width: 0; }
+@media (min-width: 900px) { .grille-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.carte-tete { flex-wrap: wrap; }
+.deux, .steppers, .stats-2, .simu-champs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.deux input, .deux select { min-width: 0; }
+@media (max-width: 560px) {
+  .deux { grid-template-columns: minmax(0, 1fr); }
+  .table-hist, .table-hist tbody, .table-hist tr, .table-hist td { display: block; width: 100%; }
+  .table-hist thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .table-hist tr { padding: 12px 0; border-top: 1px solid var(--gris-c); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 12px; }
+  .table-hist tr:first-child { border-top: 0; }
+  .table-hist td { border: 0; padding: 0; white-space: normal; }
+  .table-hist td[data-l]::before { content: attr(data-l); display: block; font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--doux); margin-bottom: 1px; }
+  .table-hist td:first-child, .table-hist td.act { grid-column: 1 / -1; }
+  .table-hist td.act { margin-top: 6px; }
+  .table-hist td.act .relance-form { flex-wrap: wrap; }
+}
+
+/* ---------- barre du bas v2 : icônes, repère actif, bouton central ---------- */
+.onglets { border-top: 0; border-radius: 26px 26px 0 0; box-shadow: 0 -8px 28px rgba(10, 37, 64, .09); padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); align-items: flex-end; }
+.onglets .nav-item { gap: 3px; font-size: .72rem; min-height: 48px; justify-content: center; position: relative; }
+.onglets .nav-icone, .onglets .nav-item.on .nav-icone { width: auto; height: auto; background: none; }
+.onglets .nav-item.on::before { content: ""; position: absolute; top: -2px; width: 22px; height: 3px; border-radius: 2px; background: var(--teal, #0b8f7e); }
+.onglets .pastille { top: -5px; right: -9px; }
+.nav-fab { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 72px; margin-top: -34px; font-size: .72rem; font-weight: 800; color: var(--bleu); }
+.fab-rond { width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(145deg, #0a5cb8, #1488e8); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 22px rgba(10, 92, 184, .38); border: 5px solid var(--fond); box-sizing: content-box; transition: transform .2s var(--ease); }
+.nav-fab:active .fab-rond { transform: scale(.92); }
+.nav-fab .nav-label { font-size: .72rem; }
+:root { --teal: #0b8f7e; }
+
+/* ---------- statuts avec forme, mini-courbes, onglets du dossier, accueil patient ---------- */
+.badge-rouge::before, .badge-orange::before, .badge-relance::before, .badge-vert::before { font-size: .62em; margin-right: 5px; vertical-align: 1px; }
+.badge-rouge::before { content: "▲"; } .badge-orange::before { content: "●"; } .badge-relance::before { content: "◔"; } .badge-vert::before { content: "✓"; font-size: .8em; }
+@media (max-width: 420px) { .carte-patient .spark { display: none; } }
+.onglets-dossier { display: flex; background: #e4edf6; border-radius: 15px; padding: 4px; gap: 2px; margin: 4px 0 12px; }
+.onglets-dossier a { flex: 1; text-align: center; padding: 11px 0; font-size: .88rem; font-weight: 800; border-radius: 12px; color: var(--doux); min-height: 44px; display: flex; align-items: center; justify-content: center; }
+.onglets-dossier a.on { background: #fff; color: var(--bleu); box-shadow: 0 2px 8px rgba(10, 37, 64, .1); }
+@media (min-width: 900px) { .onglets-dossier { display: none; } }
+@media (max-width: 899px) {
+  .dossier-cols [data-t] { display: none; }
+  .dossier-cols[data-on="resume"] [data-t="resume"], .dossier-cols[data-on="mesures"] [data-t="mesures"],
+  .dossier-cols[data-on="bilans"] [data-t="bilans"], .dossier-cols[data-on="conseils"] [data-t="conseils"] { display: block; }
+}
+.defi { position: relative; overflow: hidden; }
+.defi > * { position: relative; }
+.defi > .defi-ecg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .2; }
+.defi-ecg path { fill: none; stroke: #5eead4; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.serie-jours { display: flex; align-items: center; gap: 7px; margin: 4px 0 14px; flex-wrap: wrap; }
+.serie-jours span { width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, .2); display: flex; align-items: center; justify-content: center; color: #0a2540; }
+.serie-jours span.ok { background: #5eead4; }
+.serie-jours em { font-style: normal; font-weight: 800; font-size: .82rem; color: #cfe4f7; margin-left: 4px; }
+
+.tuiles-role { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; background: #e4edf6; border-radius: 22px; padding: 6px; margin-bottom: 16px; }
+.tuiles-role a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 4px; border-radius: 17px; color: var(--doux); border: 2px solid transparent; background: rgba(255, 255, 255, .55); min-height: 44px; transition: background .2s, border-color .2s, box-shadow .2s; }
+.tuiles-role a b { font-size: .86rem; font-weight: 800; color: var(--nuit); margin-top: 4px; }
+.tuiles-role a small { font-size: .7rem; font-weight: 600; }
+.tuiles-role a.on { background: #fff; border-color: var(--bleu); color: var(--bleu); box-shadow: 0 8px 20px rgba(10, 92, 184, .14); }
+.tuiles-role a.on b { color: var(--bleu); }
+.defi-fait .serie-jours em { color: var(--doux); }
+.defi-fait .serie-jours span:not(.ok) { background: #e4edf6; }
+.defi-fait .defi-ecg { opacity: .35; }

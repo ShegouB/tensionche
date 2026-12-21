@@ -9,7 +9,8 @@ import Icone from "@/components/Icone.js";
 import Messages from "@/components/Messages.js";
 import { imc, categorieImc } from "@/lib/imc.js";
 import { LIBELLE_ACTION } from "@/lib/journal.js";
-import { enregistrerMorphologie } from "@/app/actions.js";
+import { enregistrerMorphologie, modifierDossier } from "@/app/actions.js";
+import EditionProfil from "@/components/EditionProfil.js";
 
 export const metadata = { title: "Mon profil" };
 export const dynamic = "force-dynamic";
@@ -38,13 +39,16 @@ export default async function Profil({ searchParams }) {
         <p style={{ fontWeight: 800 }}>Dr {p.mp} {p.mn}</p>
       </section>
       <Messages searchParams={searchParams} />
+      <EditionProfil user={user} />
       <section className="carte">
-        <h2 style={{ marginBottom: 12 }}>Mon dossier</h2>
-        <dl className="dl">
-          <div><dt>Date de naissance</dt><dd>{p.naissance ? dateIso(p.naissance) : "non renseignée"}</dd></div>
-          <div><dt>Antécédents</dt><dd>{p.antecedents || "non renseignés"}</dd></div>
-          <div><dt>Traitements habituels</dt><dd>{p.traitements || "non renseignés"}</dd></div>
-        </dl>
+        <h2 style={{ marginBottom: 6 }}>Mon dossier médical</h2>
+        <p className="doux" style={{ marginBottom: 14 }}>Ces informations aident votre médecin à interpréter vos mesures. Vous pouvez les compléter ou les corriger à tout moment.</p>
+        <form action={modifierDossier} style={{ display: "grid", gap: 12 }}>
+          <div><label htmlFor="date_naissance">Date de naissance</label><input id="date_naissance" name="date_naissance" type="date" defaultValue={p.naissance || ""} max={new Date().toISOString().slice(0, 10)} autoComplete="bday" /></div>
+          <div><label htmlFor="antecedents">Antécédents (diabète, problème rénal, AVC…)</label><textarea id="antecedents" name="antecedents" maxLength={2000} defaultValue={p.antecedents} /></div>
+          <div><label htmlFor="traitements">Traitements habituels</label><textarea id="traitements" name="traitements" maxLength={2000} defaultValue={p.traitements} /></div>
+          <button type="submit" className="btn btn-contour btn-bloc">Enregistrer mon dossier</button>
+        </form>
       </section>
       <section className="carte">
         <h2 style={{ marginBottom: 6 }}>Poids et taille</h2>

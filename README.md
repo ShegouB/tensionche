@@ -118,6 +118,7 @@ Légende : ✅ disponible dans le MVP · 🟡 partiel · ⏳ prévu
 | Application web installable (PWA), mobile et ordinateur | — | ✅ |
 | Rôles Patient et Médecin | Cahier 2 | ✅ |
 | Rôle Coordinateur : liste de tous les patients à relancer, appel direct, suivi des relances, sans accès aux données cliniques détaillées | Dossier | ✅ |
+| Modification du profil par chaque utilisateur : nom, mot de passe, et pour le patient date de naissance, antécédents, traitements, poids et taille | Dossier | ✅ |
 | Rôle Administrateur : indicateurs de fonctionnement, désactivation et réactivation de comptes, changement du médecin référent, sans accès aux données de santé | Dossier | ✅ |
 | Journal d'accès aux dossiers (visible par le patient et par le médecin), limitation des tentatives de connexion (5 échecs en 15 min) | Dossier | ✅ |
 | Sauvegardes régulières | Dossier | ⏳ |
@@ -305,7 +306,7 @@ BASE_URL=http://localhost:3000 python3 tests/e2e.py
 
 La dernière ligne doit indiquer `ECHECS: aucun`.
 
-Un test (`tests/feat3.py`) couvre le rôle administrateur. Un test dédié (`tests/feat2.py`) couvre le profil médical, le rôle coordinateur, la limitation des tentatives et le journal d'accès (il demande `DOCTOR_INVITE_CODE` dans son environnement). Un autre (`tests/feat.py`) couvre les rappels et les notifications : formulaire et validations, envoi simulé avec relance sans doublon, notification d'alerte au médecin. Il demande `CRON_SECRET=secret-de-test-0123456789` et `RAPPELS_SIMULATION_HEURE=1` dans l'environnement du serveur de test, et ne doit jamais tourner sur une base réelle.
+Un test (`tests/feat4.py`) couvre la modification du profil, et `tests/debord.py` vérifie l'absence de débordement horizontal à 390 px. Un test (`tests/feat3.py`) couvre le rôle administrateur. Un test dédié (`tests/feat2.py`) couvre le profil médical, le rôle coordinateur, la limitation des tentatives et le journal d'accès (il demande `DOCTOR_INVITE_CODE` dans son environnement). Un autre (`tests/feat.py`) couvre les rappels et les notifications : formulaire et validations, envoi simulé avec relance sans doublon, notification d'alerte au médecin. Il demande `CRON_SECRET=secret-de-test-0123456789` et `RAPPELS_SIMULATION_HEURE=1` dans l'environnement du serveur de test, et ne doit jamais tourner sur une base réelle.
 
 ## Sécurité et confidentialité
 

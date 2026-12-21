@@ -345,3 +345,52 @@ export async function changerMedecin(fd) {
   await notifier(medecinId, { type: "patient", titre: "Nouveau patient", texte: "Un patient vous a été attribué.", lien: `/medecin/${patientId}` });
   retour("/admin", "ok", "Médecin référent modifié.");
 }
+
+// ---------- Modification du profil ----------
+const PROFIL = { patient: "/patient/profil", medecin: "/medecin/profil", coordinateur: "/coordination/profil", admin: "/admin/profil" };
+
+export async function modifierIdentite(fd) {
+  const user = await getSession();
+  if (!user) redirect("/login");
+  const base = PROFIL[user.role];
+  const prenom = txt(fd, "prenom");
+  const nom = txt(fd, "nom");
+  if (!prenom || !nom) retour(base, "erreur", "Renseignez votre prénom et votre nom.");
+  if (prenom.length > 60 || nom.length > 60) retour(base, "erreur", "Prénom ou nom trop long.");
+  await query("UPDATE utilisateur SET prenom = $1, nom = $2 WHERE id = $3", [prenom, nom, user.id]);
+  retour(base, "ok", "Votre nom a été mis à jour.");
+}
+
+export async function modifierDossier(fd) {
+  const user = await requireRole("patient");
+  const base = PROFIL.patient;
+  const naissance = txt(fd, "date_naissance");
+  if (naissance && (!/^\d{4}-\d{2}-\d{2}$/.test(naissance) || naissance > new Date().toISOString().slice(0, 10) || naissance < "1900-01-01")) {
+    retour(base, "erreur", "Date de naissance invalide.");
+  }
+  await query(
+    "UPDATE patient SET date_naissance = $1, antecedents = $2, traitements = $3 WHERE utilisateur_id = $4",
+    [naissance || null, txt(fd, "antecedents").slice(0, 2000), txt(fd, "traitements").slice(0, 2000), user.id]
+  );
+  retour(base, "ok", "Votre dossier a été mis à jour.");
+}
+
+export async function changerMotDePasse(fd) {
+  const user = await getSession();
+  if (!user) redirect("/login");
+  const base = PROFIL[user.role];
+  const actuel = String(fd.get("mdp_actuel") ?? "");
+  const nouveau = String(fd.get("mdp_nouveau") ?? "");
+  const confirmation = String(fd.get("mdp_confirmation") ?? "");
+  if (nouveau.length < 8) retour(base, "erreur", "Le nouveau mot de passe doit contenir au moins 8 caractères.");
+  if (nouveau !== confirmation) retour(base, "erreur", "Les deux nouveaux mots de passe ne sont pas identiques.");
+  const ip = adresseIp();
+  const cle = `mdp:${user.id}`;
+  if (await connexionBloquee(cle, ip)) retour(base, "erreur", MESSAGE_BLOCAGE);
+  const r = await query("SELECT mdp_hash FROM utilisateur WHERE id = $1", [user.id]);
+  const ok = await bcrypt.compare(actuel, r.rows[0].mdp_hash);
+  await noterTentative(cle, ip, ok);
+  if (!ok) retour(base, "erreur", "Le mot de passe actuel est incorrect.");
+  await query("UPDATE utilisateur SET mdp_hash = $1 WHERE id = $2", [await bcrypt.hash(nouveau, 10), user.id]);
+  retour(base, "ok", "Mot de passe modifié.");
+}

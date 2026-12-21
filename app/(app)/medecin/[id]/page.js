@@ -26,6 +26,7 @@ export default async function DossierPatient({ params, searchParams }) {
   const id = Number(params.id);
   if (!Number.isInteger(id)) notFound();
   const per = lirePeriode(searchParams, 30);
+  const onglet = ["resume", "mesures", "bilans", "conseils"].includes(searchParams?.onglet) ? searchParams.onglet : "resume";
 
   const pr = await query(
     `SELECT u.prenom, u.nom, p.antecedents, p.traitements, to_char(p.date_naissance, 'YYYY-MM-DD') AS naissance,
@@ -77,9 +78,15 @@ export default async function DossierPatient({ params, searchParams }) {
         </div>
       </div>
 
-      <div className="grille-2">
-        <div style={{ display: "grid", gap: 16 }}>
-          <section className="carte">
+      <nav className="onglets-dossier" aria-label="Sections du dossier">
+        {[["resume", "Résumé"], ["mesures", "Mesures"], ["bilans", "Bilans"], ["conseils", "Conseils"]].map(([k, l]) => (
+          <Link key={k} href={`/medecin/${id}?onglet=${k}&p=${per}`} className={onglet === k ? "on" : ""} aria-current={onglet === k ? "page" : undefined} scroll={false}>{l}</Link>
+        ))}
+      </nav>
+
+      <div className="grille-2 dossier-cols" data-on={onglet}>
+        <div className="pile">
+          <section className="carte" data-t="resume">
             <div className="carte-tete">
               <h2>Évolution de la tension</h2>
               <Periode base={`/medecin/${id}`} courante={per} />
@@ -87,7 +94,7 @@ export default async function DossierPatient({ params, searchParams }) {
             <Courbe mesures={[...mesures].reverse()} seuils={p} rouge />
           </section>
 
-          <section className="carte">
+          <section className="carte" data-t="mesures">
             <h2 style={{ marginBottom: 6 }}>Historique des mesures</h2>
             {mesures.length === 0 ? (
               <p className="vide">Aucune mesure sur cette période.</p>
@@ -100,12 +107,12 @@ export default async function DossierPatient({ params, searchParams }) {
                   <tbody>
                     {mesures.map((m) => (
                       <tr key={m.id}>
-                        <td className="doux">{dateRelative(m.mesure_le)}</td>
-                        <td><b>{m.systole}/{m.diastole}</b></td>
-                        <td><span className={`badge badge-${m.niveau}`}>{LIBELLE_NIVEAU[m.niveau]}</span></td>
-                        <td>{m.pouls ?? "—"}</td>
-                        <td>{m.traitement_pris ? "Pris" : "Non noté"}</td>
-                        <td>{m.symptomes || "—"}</td>
+                        <td className="doux" data-l="Date">{dateRelative(m.mesure_le)}</td>
+                        <td data-l="Tension"><b>{m.systole}/{m.diastole}</b></td>
+                        <td data-l="Niveau"><span className={`badge badge-${m.niveau}`}>{LIBELLE_NIVEAU[m.niveau]}</span></td>
+                        <td data-l="Pouls">{m.pouls ?? "—"}</td>
+                        <td data-l="Traitement">{m.traitement_pris ? "Pris" : "Non noté"}</td>
+                        <td data-l="Symptômes">{m.symptomes || "—"}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -115,8 +122,8 @@ export default async function DossierPatient({ params, searchParams }) {
           </section>
         </div>
 
-        <div style={{ display: "grid", gap: 16 }}>
-          <section className="carte" id="conseil">
+        <div className="pile">
+          <section className="carte" id="conseil" data-t="conseils">
             <h2>Envoyer un conseil</h2>
             <form action={envoyerConseil}>
               <input type="hidden" name="patient_id" value={id} />
@@ -137,7 +144,7 @@ export default async function DossierPatient({ params, searchParams }) {
             )}
           </section>
 
-          <section className="carte">
+          <section className="carte" data-t="conseils">
             <h2>Seuils d'alerte</h2>
             <p className="champ-aide" style={{ margin: "4px 0 0" }}>Valeurs par défaut à valider avec le cardiologue.</p>
             <form action={modifierSeuils}>
@@ -152,14 +159,14 @@ export default async function DossierPatient({ params, searchParams }) {
             </form>
           </section>
 
-          <section className="carte dossier-info">
+          <section className="carte dossier-info" data-t="resume">
             <h2>Dossier</h2>
             <p><b>Antécédents</b>{p.antecedents || "non renseignés"}</p>
             <p><b>Traitements habituels</b>{p.traitements || "non renseignés"}</p>
             <p><b>Poids et taille</b>{p.poids_kg && p.taille_cm ? `${Number(p.poids_kg)} kg · ${p.taille_cm} cm · IMC ${String(valImc).replace(".", ",")} (${categorieImc(valImc).toLowerCase()})` : "non renseignés par le patient"}</p>
           </section>
 
-          <section className="carte">
+          <section className="carte" data-t="bilans">
             <h2>Bilans biologiques</h2>
             {bilans.length === 0 ? <p className="vide" style={{ margin: "8px 0" }}>Aucun bilan enregistré.</p> : (
               <div className="defil">
@@ -168,8 +175,8 @@ export default async function DossierPatient({ params, searchParams }) {
                   <tbody>
                     {bilans.map((b) => (
                       <tr key={b.id}>
-                        <td className="doux">{dateIso(b.jour)}</td>
-                        <td>{b.creatinine ?? "—"}</td><td>{b.alat ?? "—"}</td><td>{b.ldl ?? "—"}</td><td>{b.glycemie ?? "—"}</td>
+                        <td className="doux" data-l="Date">{dateIso(b.jour)}</td>
+                        <td data-l="Créatinine">{b.creatinine ?? "—"}</td><td data-l="ALAT">{b.alat ?? "—"}</td><td data-l="LDL">{b.ldl ?? "—"}</td><td data-l="Glycémie">{b.glycemie ?? "—"}</td>
                       </tr>
                     ))}
                   </tbody>

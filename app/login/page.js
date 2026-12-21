@@ -8,7 +8,8 @@ import { connexion } from "../actions.js";
 export const metadata = { title: "Connexion" };
 
 export default function Login({ searchParams }) {
-  const medecin = searchParams?.role === "medecin";
+  const role = ["medecin", "coordinateur"].includes(searchParams?.role) ? searchParams.role : "patient";
+  const medecin = role === "medecin";
   return (
     <div className="duo">
       <aside className="duo-marque">
@@ -25,9 +26,13 @@ export default function Login({ searchParams }) {
           <Link href="/" className="btn-retour" aria-label="Retour à l'accueil"><Icone n="back" size={20} /></Link>
           <h1>Bon retour</h1>
           <p className="sous-titre">Connectez-vous pour retrouver votre suivi.</p>
-          <div className="segment" role="group" aria-label="Type de compte">
-            <Link href="/login" className={!medecin ? "on" : ""}>Patient</Link>
-            <Link href="/login?role=medecin" className={medecin ? "on" : ""}>Médecin</Link>
+          <div className="tuiles-role" role="group" aria-label="Type de compte">
+            {[["patient", "Patient", "Mon suivi", "user", "/login"], ["medecin", "Médecin", "Mes patients", "ppl", "/login?role=medecin"], ["coordinateur", "Coordinateur", "Relances", "phone", "/login?role=coordinateur"]].map(([k, l, sous, ic, href]) => (
+              <Link key={k} href={href} className={role === k ? "on" : ""} aria-current={role === k ? "true" : undefined}>
+                <Icone n={ic} size={28} plein={role === k} />
+                <b>{l}</b><small>{sous}</small>
+              </Link>
+            ))}
           </div>
           <Messages searchParams={searchParams} />
           <form action={connexion}>
@@ -38,10 +43,8 @@ export default function Login({ searchParams }) {
             <BoutonEnvoi attente="Connexion…" style={{ marginTop: 24 }}>Se connecter</BoutonEnvoi>
           </form>
           <p className="lien-bas">
-            Nouveau ? <Link href={medecin ? "/register/medecin" : "/register"}>Créer mon compte{medecin ? " médecin" : ""}</Link>
+            Nouveau ? <Link href={role === "medecin" ? "/register/medecin" : role === "coordinateur" ? "/register/coordinateur" : "/register"}>Créer mon compte{role === "medecin" ? " médecin" : role === "coordinateur" ? " coordinateur" : ""}</Link>
           </p>
-          {medecin && <p className="lien-bas" style={{ marginTop: 6 }}>Coordinateur ? <Link href="/register/coordinateur">Créer un compte coordinateur</Link></p>}
-          {!medecin && <p className="lien-bas" style={{ marginTop: 6 }}>Vous êtes médecin ? <Link href="/register/medecin">Créer un compte médecin</Link></p>}
         </div>
       </section>
     </div>
