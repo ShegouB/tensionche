@@ -2,16 +2,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth.js";
 import { query } from "@/lib/db.js";
-import { dateRelative, dateIso, initiales } from "@/lib/dates.js";
+import { dateRelative, dateIso, dateLongue, initiales } from "@/lib/dates.js";
 import { LIBELLE_NIVEAU } from "@/lib/rules.js";
-import { statutPatient, LIBELLE_STATUT } from "@/lib/statut.js";
+import { statutPatient, etatSuivi, LIBELLE_STATUT } from "@/lib/statut.js";
 import { lirePeriode } from "@/lib/periode.js";
 import Courbe from "@/components/Courbe.js";
 import Periode from "@/components/Periode.js";
 import Messages from "@/components/Messages.js";
 import Icone from "@/components/Icone.js";
 import BoutonEnvoi from "@/components/BoutonEnvoi.js";
-import { envoyerConseil, modifierSeuils, ajouterBilan, changerTraitement } from "@/app/actions.js";
+import { envoyerConseil, modifierSeuils, ajouterBilan, changerTraitement, demarrerSuivi, arreterSuivi } from "@/app/actions.js";
 import { listerChangements } from "@/lib/traitements.js";
 import { tracer } from "@/lib/journal.js";
 import { imc, categorieImc } from "@/lib/imc.js";
@@ -19,7 +19,7 @@ import { imc, categorieImc } from "@/lib/imc.js";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Dossier patient" };
 
-const AV = { rouge: "av-rouge", orange: "av-orange", relance: "av-relance", vert: "av-vert" };
+const AV = { rouge: "av-rouge", orange: "av-orange", relance: "av-relance", vert: "av-vert", attente: "av-relance", arrete: "av-relance" };
 const MODELES = ["Reposez-vous et mesurez à nouveau", "Appelez-moi", "Consultation à prévoir"];
 
 export default async function DossierPatient({ params, searchParams }) {
@@ -31,7 +31,7 @@ export default async function DossierPatient({ params, searchParams }) {
 
   const pr = await query(
     `SELECT u.prenom, u.nom, p.antecedents, p.traitements, to_char(p.date_naissance, 'YYYY-MM-DD') AS naissance,
-            p.seuil_sys_orange, p.seuil_dia_orange, p.seuil_sys_rouge, p.seuil_dia_rouge, p.poids_kg, p.taille_cm
+            p.seuil_sys_orange, p.seuil_dia_orange, p.seuil_sys_rouge, p.seuil_dia_rouge, p.poids_kg, p.taille_cm, p.suivi_debut, p.suivi_fin, p.suivi_motif
      FROM patient p JOIN utilisateur u ON u.id = p.utilisateur_id
      WHERE p.utilisateur_id = $1 AND p.medecin_id = $2`,
     [id, user.id]
@@ -49,7 +49,8 @@ export default async function DossierPatient({ params, searchParams }) {
     query("SELECT * FROM mesure WHERE patient_id = $1 AND mesure_le > now() - interval '14 days' ORDER BY mesure_le DESC", [id]),
   ]);
   const mesures = mr.rows;
-  const statut = statutPatient(rr.rows);
+  const statut = statutPatient(rr.rows, new Date(), { debut: p.suivi_debut, fin: p.suivi_fin });
+  const etat = etatSuivi({ debut: p.suivi_debut, fin: p.suivi_fin });
   const derniere = rr.rows[0];
   const dernierMsg = statut.code === "rouge" && derniere
     ? `${derniere.systole}/${derniere.diastole} mmHg ${dateRelative(derniere.mesure_le).toLowerCase()}${derniere.symptomes ? `, symptômes : ${derniere.symptomes}` : ""}.`
@@ -79,6 +80,30 @@ export default async function DossierPatient({ params, searchParams }) {
           {dernierMsg}
         </div>
       </div>
+
+      <section className="carte bloc-suivi" aria-label="Suivi du patient">
+        {etat === "actif" ? (
+          <>
+            <p className="etat">Suivi en cours depuis le {dateLongue(new Date(p.suivi_debut)).toLowerCase()}</p>
+            <p className="doux">Rappels (3 par jour maximum), alertes et statuts sont actifs pour ce patient.</p>
+            <form action={arreterSuivi} className="relance-form">
+              <input type="hidden" name="patient_id" value={id} />
+              <label htmlFor="motif" className="sr">Motif de l'arrêt (facultatif)</label>
+              <input id="motif" name="motif" type="text" maxLength={200} placeholder="Motif (facultatif), par exemple tension stabilisée" />
+              <BoutonEnvoi attente="Arrêt…" className="btn btn-contour" style={{ minHeight: 44 }}>Arrêter le suivi</BoutonEnvoi>
+            </form>
+          </>
+        ) : (
+          <>
+            <p className="etat">{etat === "arrete" ? `Suivi arrêté le ${dateLongue(new Date(p.suivi_fin)).toLowerCase()}${p.suivi_motif ? ` (${p.suivi_motif})` : ""}` : "Suivi non démarré"}</p>
+            <p className="doux">{etat === "arrete" ? "Plus de rappels ni d'alertes. Vous pouvez reprendre le suivi à tout moment." : "Tant que le suivi n'est pas démarré, ce patient ne reçoit aucun rappel et n'apparaît pas à relancer."}</p>
+            <form action={demarrerSuivi}>
+              <input type="hidden" name="patient_id" value={id} />
+              <BoutonEnvoi attente="Démarrage…" className="btn btn-plein btn-bloc">{etat === "arrete" ? "Reprendre le suivi" : "Démarrer le suivi"}</BoutonEnvoi>
+            </form>
+          </>
+        )}
+      </section>
 
       <nav className="onglets-dossier" aria-label="Sections du dossier">
         {[["resume", "Résumé"], ["mesures", "Mesures"], ["bilans", "Bilans"], ["conseils", "Conseils"]].map(([k, l]) => (

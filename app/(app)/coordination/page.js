@@ -12,13 +12,13 @@ import BoutonEnvoi from "@/components/BoutonEnvoi.js";
 export const metadata = { title: "Patients à relancer" };
 export const dynamic = "force-dynamic";
 
-const AV = { rouge: "av-rouge", orange: "av-orange", relance: "av-relance", vert: "av-vert" };
+const AV = { rouge: "av-rouge", orange: "av-orange", relance: "av-relance", vert: "av-vert", attente: "av-relance", arrete: "av-relance" };
 
 export default async function Coordination({ searchParams }) {
   const user = await requireRole("coordinateur");
   await tracer(user.id, "coordination");
   const tous = await listerTousPatients();
-  const aTraiter = tous.filter((p) => p.statut.code !== "vert");
+  const aTraiter = tous.filter((p) => !["vert", "attente", "arrete"].includes(p.statut.code));
   const ids = aTraiter.map((p) => p.id);
   const rel = ids.length
     ? (await query(

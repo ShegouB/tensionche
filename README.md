@@ -99,7 +99,8 @@ Légende : ✅ disponible dans le MVP · 🟡 partiel · ⏳ prévu
 | Protocole de mesure affiché au moment de la saisie | Dossier | 🟡 |
 | Série de jours consécutifs | Dossier | ✅ |
 | Poids, taille, IMC (saisis par le patient) ; bilans rénal, hépatique, lipidique et glycémie (saisis par le médecin) | Dossier | ✅ |
-| Rappels WhatsApp / SMS (matin et soir), seconde relance, consentement du patient | Cahier 5 · Dossier | ✅ |
+| Rappels « façon Duolingo » : jusqu'à 3 par jour tant que la mesure n'est pas faite, avec la série en jeu ; push, e-mail, WhatsApp ou SMS au choix | Cahier 5 · Dossier · Retours | ✅ (envois réels à éprouver) |
+| Compte en attente tant que le médecin n'a pas démarré le suivi | Retours | ✅ |
 
 ### Espace médecin
 
@@ -154,10 +155,11 @@ Page publique `/verifier`, sans compte. Le calcul se fait dans le navigateur, la
 
 Un signe d'alerte coché déclenche directement l'urgence. Ces seuils viennent du document de retours du Dr Harold Didagbe et restent à valider. Ils sont distincts des seuils d'alerte personnalisés du suivi des patients ci-dessus.
 
-Statut du patient dans la liste du médecin :
+Statut du patient dans la liste du médecin (pour un patient dont le suivi est démarré) :
 
 - **Alerte** : une mesure rouge dans les dernières 24 h ;
-- **À relancer** : aucune mesure depuis 48 h ;
+- **En attente de suivi** : le médecin n'a pas encore démarré le suivi (aucun rappel, aucune alerte) ; **Suivi arrêté** : le médecin y a mis fin ;
+- **À relancer** : aucune mesure depuis 48 h (à compter de la dernière mesure, ou du début du suivi) ;
 - **À surveiller** : au moins 2 mesures élevées sur 3 jours, ou dernière mesure orange ;
 - **Stable** : mesures dans la cible.
 
@@ -283,7 +285,11 @@ Crée `medecin.demo` et quatre patients (`patient.stable`, `patient.eleve`, `pat
 
 ## Rappels et notifications
 
-**Rappels de mesure.** Dans son profil, le patient choisit WhatsApp, SMS ou aucun canal, son numéro et deux heures (matin et soir), et donne son consentement. À l'heure choisie, un message l'invite à mesurer ; si aucune mesure n'est saisie, une relance part 3 heures plus tard. Les messages ne contiennent aucune valeur de santé. Chaque envoi est journalisé (table `rappel_envoi`) et ne peut partir qu'une fois par créneau.
+**Suivi décidé par le médecin.** À l'inscription, un patient est « en attente de suivi » : il peut déjà saisir des mesures, mais il ne reçoit aucun rappel, n'apparaît pas « à relancer » et ne déclenche aucune alerte d'oubli. Le médecin le voit dans la section « À mettre en suivi » de sa liste et clique sur **Démarrer le suivi**. C'est à cette date que rappels, série, statuts et alertes commencent. **Arrêter le suivi** (avec un motif facultatif) coupe les rappels et les alertes tout en gardant l'historique ; **Reprendre le suivi** est possible à tout moment. Le patient est prévenu dans les deux cas. Les patients déjà inscrits avant cette évolution restent suivis depuis leur inscription.
+
+**Rappels de mesure.** Pendant le suivi, trois rappels au maximum par jour, tant qu'aucune mesure n'a été saisie ce jour-là : (1) à l'heure du matin choisie par le patient (8 h par défaut) ; (2) 3 heures plus tard, « ne perdez pas votre série » ; (3) à l'heure du soir choisie (20 h par défaut), « dernière chance avant minuit ». Dès qu'une mesure est saisie, les rappels du jour s'arrêtent. Si le planificateur a pris du retard, seul le rappel le plus récent est envoyé. Canaux, au choix du patient dans son profil : notification push (si activée sur l'appareil), e-mail, et WhatsApp ou SMS avec consentement. Les messages ne contiennent aucune valeur de santé. Chaque envoi est journalisé (table `rappel_envoi`).
+
+**E-mail.** Les e-mails passent par [Resend](https://resend.com) : créez un compte, vérifiez un domaine d'envoi, puis renseignez `RESEND_API_KEY` et `MAIL_FROM` (par exemple `TensionTché <rappels@votre-domaine.org>`). Sans configuration, l'envoi est seulement simulé. L'adresse e-mail est facultative à l'inscription et modifiable dans « Mes informations ».
 
 **Planificateur.** L'application ne planifie rien elle-même : un service externe (cron système, GitHub Actions, service de tâches planifiées de l'hébergeur) doit appeler toutes les 10 à 15 minutes :
 
@@ -291,7 +297,11 @@ Crée `medecin.demo` et quatre patients (`patient.stable`, `patient.eleve`, `pat
 curl -X POST https://<votre-domaine>/api/rappels -H "Authorization: Bearer $CRON_SECRET"
 ```
 
-La réponse indique le nombre de messages envoyés, simulés et en échec, et le nombre d'alertes d'oubli créées pour les médecins.
+La réponse indique le nombre de rappels envoyés, simulés et en échec, et le nombre d'alertes d'oubli créées pour les médecins.
+
+**Sans planificateur, aucun rappel ne part**, quel que soit le canal. Procédure avec un service gratuit comme [cron-job.org](https://cron-job.org) : créez un compte, puis une tâche (« Create cronjob ») avec l'adresse `https://<votre-domaine>/api/rappels`, une exécution **toutes les 10 minutes**, la méthode **POST** (onglet « Advanced ») et l'en-tête `Authorization: Bearer <votre CRON_SECRET>`. Vérifiez dans l'historique de la tâche que la réponse est un code 200. (Les tâches planifiées de l'offre gratuite de certains hébergeurs ne tournent qu'une fois par jour : ce n'est pas suffisant.)
+
+**Pourquoi un patient ne reçoit pas de notification push** : le suivi doit être démarré par le médecin, le planificateur doit tourner, les clés `VAPID_*` doivent être définies sur le serveur, et le patient doit avoir activé les notifications sur cet appareil depuis son profil (« Notifications ») et laissé la case « Notifications sur cet appareil » cochée.
 
 **Notifications.** Le médecin est notifié à chaque nouvelle mesure (type alerte si le niveau est rouge) et lorsqu'un patient n'a rien saisi depuis 72 h ; le patient l'est à chaque nouveau conseil. Elles apparaissent dans la page `/notifications` (cloche sur mobile) et, si les clés VAPID sont configurées et que l'utilisateur les active dans son profil, en notification push.
 
@@ -325,7 +335,7 @@ BASE_URL=http://localhost:3000 python3 tests/e2e.py
 
 La dernière ligne doit indiquer `ECHECS: aucun`.
 
-Un test (`tests/feat6.py`) couvre le module « Vérifier ma tension » (catégories, hors ligne, suivi sur 3 jours), la liste de symptômes, le blocage diastole ≥ systole, l'historique 1 an et les marqueurs de traitement. Un test (`tests/feat5.py`) couvre l'inscription patient en trois étapes. Un test (`tests/feat4.py`) couvre la modification du profil, et `tests/debord.py` vérifie l'absence de débordement horizontal à 390 px. Un test (`tests/feat3.py`) couvre le rôle administrateur. Un test dédié (`tests/feat2.py`) couvre le profil médical, le rôle coordinateur, la limitation des tentatives et le journal d'accès (il demande `DOCTOR_INVITE_CODE` dans son environnement). Un autre (`tests/feat.py`) couvre les rappels et les notifications : formulaire et validations, envoi simulé avec relance sans doublon, notification d'alerte au médecin. Il demande `CRON_SECRET=secret-de-test-0123456789` et `RAPPELS_SIMULATION_HEURE=1` dans l'environnement du serveur de test, et ne doit jamais tourner sur une base réelle.
+Un test (`tests/feat7.py`) couvre le démarrage et l'arrêt du suivi et les rappels à trois niveaux (demande `RAPPELS_SIMULATION_HEURE=1`). Un test (`tests/feat6.py`) couvre le module « Vérifier ma tension » (catégories, hors ligne, suivi sur 3 jours), la liste de symptômes, le blocage diastole ≥ systole, l'historique 1 an et les marqueurs de traitement. Un test (`tests/feat5.py`) couvre l'inscription patient en trois étapes. Un test (`tests/feat4.py`) couvre la modification du profil, et `tests/debord.py` vérifie l'absence de débordement horizontal à 390 px. Un test (`tests/feat3.py`) couvre le rôle administrateur. Un test dédié (`tests/feat2.py`) couvre le profil médical, le rôle coordinateur, la limitation des tentatives et le journal d'accès (il demande `DOCTOR_INVITE_CODE` dans son environnement). Un autre (`tests/feat.py`) couvre les rappels et les notifications : formulaire et validations, envoi simulé avec relance sans doublon, notification d'alerte au médecin. Il demande `CRON_SECRET=secret-de-test-0123456789` et `RAPPELS_SIMULATION_HEURE=1` dans l'environnement du serveur de test, et ne doit jamais tourner sur une base réelle.
 
 ## Sécurité et confidentialité
 

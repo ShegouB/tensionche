@@ -11,6 +11,8 @@ export default function EditionProfil({ user }) {
             <div><label htmlFor="prenom">Prénom</label><input id="prenom" name="prenom" type="text" defaultValue={user.prenom} maxLength={60} required autoComplete="given-name" /></div>
             <div><label htmlFor="nom">Nom</label><input id="nom" name="nom" type="text" defaultValue={user.nom} maxLength={60} required autoComplete="family-name" /></div>
           </div>
+          <label htmlFor="email" style={{ marginTop: 12 }}>Adresse e-mail <span className="champ-aide">(facultative)</span></label>
+          <input id="email" name="email" type="email" defaultValue={user.email || ""} maxLength={120} autoComplete="email" inputMode="email" />
           <button type="submit" className="btn btn-contour btn-bloc" style={{ marginTop: 14 }}>Enregistrer</button>
         </form>
       </section>

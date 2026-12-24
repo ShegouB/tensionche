@@ -1,4 +1,5 @@
-import os, subprocess, json, urllib.request
+import os, subprocess, json, urllib.request, datetime
+DEMAIN=(datetime.datetime.now(datetime.timezone.utc).date()+datetime.timedelta(days=1)).isoformat()
 from playwright.sync_api import sync_playwright
 B=os.environ.get("BASE_URL","http://localhost:3100"); SEC="secret-de-test-0123456789"
 fails=[]
@@ -13,7 +14,7 @@ def run(now=None, tok=SEC):
     return json.loads(urllib.request.urlopen(r).read())
 def login(p,u):
     p.goto(B+"/login"); p.fill("#identifiant",u); p.fill("#mdp","Demo1234!")
-    p.click("form:has(#mdp) button[type=submit]"); p.wait_for_load_state("networkidle")
+    p.click("form:has(#mdp) button[type=submit]"); p.wait_for_timeout(2500)
 with sync_playwright() as pw:
     br=pw.chromium.launch(); 
     c=br.new_context(viewport={"width":390,"height":800}); p=c.new_page()
@@ -37,10 +38,10 @@ with sync_playwright() as pw:
     r=sql("select telephone||'|'||canal_rappel from patient p join utilisateur u on u.id=p.utilisateur_id where u.identifiant='patient.oubli'")
     ok(r=="+2290197000000|whatsapp","enregistré et normalisé: "+r)
     sql("delete from rappel_envoi")
-    a=run("2026-12-20T07:00:00Z")  # 08:00 Benin
+    a=run(DEMAIN+"T07:00:00Z")  # 08:00 Benin
     ok(a["envoyes"]+a["simules"]>=1,"rappel du matin envoyé/simulé: "+json.dumps(a))
-    b=run("2026-12-20T07:05:00Z"); ok(b["envoyes"]+b["simules"]==0,"pas de doublon")
-    c2=run("2026-12-20T10:30:00Z"); ok(c2["envoyes"]+c2["simules"]>=1,"relance +3h")
+    b=run(DEMAIN+"T07:05:00Z"); ok(b["envoyes"]+b["simules"]==0,"pas de doublon")
+    c2=run(DEMAIN+"T10:30:00Z"); ok(c2["envoyes"]+c2["simules"]>=1,"relance +3h")
     n=sql("select count(*) from rappel_envoi")
     ok(int(n)>=2,"journal rappel_envoi: "+n)
     # saisie par un patient -> notif médecin

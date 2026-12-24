@@ -3,9 +3,9 @@ import { dateRelative, initiales } from "@/lib/dates.js";
 import { LIBELLE_STATUT } from "@/lib/statut.js";
 import Icone from "./Icone.js";
 
-export const AV = { rouge: "av-rouge", orange: "av-orange", relance: "av-relance", vert: "av-vert" };
+export const AV = { rouge: "av-rouge", orange: "av-orange", relance: "av-relance", vert: "av-vert", attente: "av-relance", arrete: "av-relance" };
 
-const COUL = { rouge: "#c0261a", orange: "#b86a00", relance: "#6b7f95", vert: "#0b8f7e" };
+const COUL = { rouge: "#c0261a", orange: "#b86a00", relance: "#6b7f95", vert: "#0b8f7e", attente: "#6b7f95", arrete: "#6b7f95" };
 
 export function Spark({ vals = [], code }) {
   if (vals.length < 2) return null;

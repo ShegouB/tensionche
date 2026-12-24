@@ -71,6 +71,17 @@ export default async function AccueilPatient({ searchParams }) {
 
       <Messages searchParams={searchParams} />
 
+      {!patient.suivi_debut && (
+        <div className="alerte alerte-info" role="status">
+          <div><strong>En attente du démarrage de votre suivi.</strong>Votre médecin va démarrer votre suivi. Dès ce moment, vous recevrez vos rappels de mesure. Vous pouvez déjà saisir une mesure.</div>
+        </div>
+      )}
+      {patient.suivi_debut && patient.suivi_fin && (
+        <div className="alerte alerte-info" role="status">
+          <div><strong>Votre suivi est terminé.</strong>Votre médecin a mis fin au suivi{patient.suivi_motif ? ` (${patient.suivi_motif})` : ""}. Les rappels sont arrêtés ; vous pouvez continuer à saisir des mesures.</div>
+        </div>
+      )}
+
       {retour && (
         <div className={`alerte retour retour-${searchParams.r}`} role="status">
           <span className={`retour-ico ico-${searchParams.r}`}><Icone n={searchParams.r === "vert" ? "check" : "warn"} size={24} w={2.8} /></span>

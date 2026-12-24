@@ -42,8 +42,8 @@ const patients = [
 for (const p of patients) {
   const uid = await creer("patient", p.id, p.prenom, p.nom);
   await db.query(
-    `INSERT INTO patient (utilisateur_id, medecin_id, antecedents, traitements, consentement_le)
-     VALUES ($1, $2, 'Hypertension artérielle connue (données de démonstration)', 'Traitement antihypertenseur (démonstration)', now())`,
+    `INSERT INTO patient (utilisateur_id, medecin_id, antecedents, traitements, consentement_le, suivi_debut)
+     VALUES ($1, $2, 'Hypertension artérielle connue (données de démonstration)', 'Traitement antihypertenseur (démonstration)', now(), now() - interval '15 days')`,
     [uid, medecin]
   );
   for (let j = 13; j >= p.arret; j--) {

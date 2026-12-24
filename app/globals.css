@@ -1013,3 +1013,17 @@ input:not([type]) { width: 100%; min-height: 52px; padding: 12px 16px; font: inh
 .conditions b { font-size: .92rem; }
 .conditions span { font-size: .82rem; }
 .picto { max-height: 120px; }
+
+/* ---------- suivi démarré par le médecin ---------- */
+.badge-attente { background: #e8eefb; color: #2a4a9a; }
+.badge-arrete { background: var(--gris-fond); color: var(--gris); }
+.badge-attente::before { content: "…"; font-weight: 900; margin-right: 5px; }
+.badge-arrete::before { content: "■"; font-size: .62em; margin-right: 5px; vertical-align: 1px; }
+.alerte-info { background: #eaf3ff; border: 1px solid #b9d4f5; color: #0a3d7a; }
+.attente-liste { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+.attente-liste li { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--gris-c); }
+.attente-liste li:first-child { border-top: 0; }
+.attente-liste small { display: block; color: var(--doux); }
+.bloc-suivi { background: #f4f9ff; border: 1px solid var(--bord); border-radius: 18px; padding: 14px 16px; margin-top: 14px; display: grid; gap: 10px; }
+.bloc-suivi p { margin: 0; }
+.bloc-suivi .etat { font-weight: 800; }

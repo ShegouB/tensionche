@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 export default async function Profil({ searchParams }) {
   const user = await requireRole("patient");
   const r = await query(
-    `SELECT p.antecedents, p.traitements, p.telephone, p.poids_kg, p.taille_cm, p.canal_rappel, p.heure_matin, p.heure_soir, to_char(p.date_naissance, 'YYYY-MM-DD') AS naissance,
+    `SELECT p.antecedents, p.traitements, p.telephone, p.poids_kg, p.taille_cm, p.canal_rappel, p.rappel_push, p.rappel_email, p.suivi_debut, p.heure_matin, p.heure_soir, to_char(p.date_naissance, 'YYYY-MM-DD') AS naissance,
             m.prenom AS mp, m.nom AS mn
      FROM patient p JOIN utilisateur m ON m.id = p.medecin_id WHERE p.utilisateur_id = $1`,
     [user.id]
@@ -64,10 +64,13 @@ export default async function Profil({ searchParams }) {
       </section>
       <section className="carte">
         <h2 style={{ marginBottom: 6 }}>Rappels de mesure</h2>
-        <p className="doux" style={{ marginBottom: 14 }}>Un message vous rappelle de mesurer, puis une relance si la mesure manque. Aucun chiffre de santé n'est envoyé par message.</p>
+        <p className="doux" style={{ marginBottom: 14 }}>Pendant votre suivi, jusqu'à 3 rappels par jour tant que votre mesure n'est pas faite : à l'heure du matin, 3 heures plus tard, puis le soir. Ils s'arrêtent dès que vous avez mesuré. Aucun chiffre de santé n'est envoyé par message.</p>
+        {!p.suivi_debut && <p className="astuce">Votre médecin n'a pas encore démarré votre suivi : les rappels commenceront à ce moment-là.</p>}
         <form action={enregistrerRappels} className="form-rappels">
+          <label className="case"><input type="checkbox" name="rappel_push" defaultChecked={p.rappel_push} /><span>Notifications sur cet appareil{pushConfigure() ? "" : " (non disponibles sur ce serveur)"}</span></label>
+          <label className="case"><input type="checkbox" name="rappel_email" defaultChecked={p.rappel_email} disabled={!user.email} /><span>{user.email ? `E-mail à ${user.email}` : "E-mail : ajoutez votre adresse dans « Mes informations »"}</span></label>
           <fieldset className="choix-canal">
-            <legend>Recevoir mes rappels par</legend>
+            <legend>Et aussi par message sur mon téléphone</legend>
             {[["aucun", "Aucun"], ["whatsapp", "WhatsApp"], ["sms", "SMS"]].map(([v, l]) => (
               <label key={v}><input type="radio" name="canal" value={v} defaultChecked={p.canal_rappel === v} /><span>{l}</span></label>
             ))}
@@ -78,7 +81,7 @@ export default async function Profil({ searchParams }) {
             <div><label htmlFor="heure_matin">Rappel du matin</label><input id="heure_matin" name="heure_matin" type="time" defaultValue={p.heure_matin} required /></div>
             <div><label htmlFor="heure_soir">Rappel du soir</label><input id="heure_soir" name="heure_soir" type="time" defaultValue={p.heure_soir} required /></div>
           </div>
-          <label className="case"><input type="checkbox" name="consentement_rappels" defaultChecked={p.canal_rappel !== "aucun"} /><span>J'accepte de recevoir ces rappels sur mon téléphone.</span></label>
+          <label className="case"><input type="checkbox" name="consentement_rappels" defaultChecked={p.canal_rappel !== "aucun"} /><span>J'accepte de recevoir ces rappels par message sur mon téléphone.</span></label>
           <button type="submit" className="btn btn-plein">Enregistrer</button>
         </form>
       </section>

@@ -37,10 +37,20 @@ function verifierCompte(fd) {
   return { prenom, nom, identifiant, mdp };
 }
 
+const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Adresse e-mail facultative : retourne null si vide, undefined si invalide.
+function lireEmail(fd) {
+  const e = txt(fd, "email").toLowerCase();
+  if (!e) return null;
+  return e.length <= 120 && RE_EMAIL.test(e) ? e : undefined;
+}
+
 export async function inscrirePatient(fd) {
   const c = verifierCompte(fd);
   if (c.erreur) retour("/register", "erreur", c.erreur);
 
+  const email = lireEmail(fd);
+  if (email === undefined) retour("/register", "erreur", "Adresse e-mail invalide.");
   const medecinId = entier(fd, "medecin_id");
   if (fd.get("consentement") !== "on") {
     retour("/register", "erreur", "Le consentement à l'usage de vos données est nécessaire pour créer un compte.");
@@ -62,8 +72,8 @@ export async function inscrirePatient(fd) {
     userId = await tx(async (db) => {
       const hash = await bcrypt.hash(c.mdp, 10);
       const u = await db.query(
-        "INSERT INTO utilisateur (role, identifiant, mdp_hash, prenom, nom) VALUES ('patient', $1, $2, $3, $4) RETURNING id",
-        [c.identifiant, hash, c.prenom, c.nom]
+        "INSERT INTO utilisateur (role, identifiant, mdp_hash, prenom, nom, email) VALUES ('patient', $1, $2, $3, $4, $5) RETURNING id",
+        [c.identifiant, hash, c.prenom, c.nom, email]
       );
       await db.query(
         `INSERT INTO patient (utilisateur_id, medecin_id, date_naissance, antecedents, traitements, consentement_le)
@@ -210,11 +220,13 @@ export async function enregistrerRappels(fd) {
     if (!tel) retour(base, "erreur", "Numéro invalide. Écrivez-le avec l'indicatif (+229…) ou 10 chiffres commençant par 01.");
     if (fd.get("consentement_rappels") !== "on") retour(base, "erreur", "Cochez la case pour accepter de recevoir des rappels.");
   }
+  const push = fd.get("rappel_push") === "on";
+  const email = fd.get("rappel_email") === "on";
   await query(
-    "UPDATE patient SET canal_rappel = $1, telephone = $2, heure_matin = $3, heure_soir = $4 WHERE utilisateur_id = $5",
-    [canal, tel, heureMatin, heureSoir, user.id]
+    "UPDATE patient SET canal_rappel = $1, telephone = $2, heure_matin = $3, heure_soir = $4, rappel_push = $5, rappel_email = $6 WHERE utilisateur_id = $7",
+    [canal, tel, heureMatin, heureSoir, push, email, user.id]
   );
-  retour(base, "ok", canal === "aucun" ? "Rappels désactivés." : "Rappels enregistrés.");
+  retour(base, "ok", "Rappels enregistrés.");
 }
 
 export async function enregistrerPush(endpoint, p256dh, auth) {
@@ -345,8 +357,10 @@ export async function modifierIdentite(fd) {
   const nom = txt(fd, "nom");
   if (!prenom || !nom) retour(base, "erreur", "Renseignez votre prénom et votre nom.");
   if (prenom.length > 60 || nom.length > 60) retour(base, "erreur", "Prénom ou nom trop long.");
-  await query("UPDATE utilisateur SET prenom = $1, nom = $2 WHERE id = $3", [prenom, nom, user.id]);
-  retour(base, "ok", "Votre nom a été mis à jour.");
+  const email = lireEmail(fd);
+  if (email === undefined) retour(base, "erreur", "Adresse e-mail invalide.");
+  await query("UPDATE utilisateur SET prenom = $1, nom = $2, email = $3 WHERE id = $4", [prenom, nom, email, user.id]);
+  retour(base, "ok", "Vos informations ont été mises à jour.");
 }
 
 export async function modifierDossier(fd) {
@@ -401,4 +415,47 @@ export async function changerTraitement(fd) {
   await query("UPDATE patient SET traitements = $1 WHERE utilisateur_id = $2", [dernier.rows[0].description, patientId]);
   await tracer(user.id, "traitement", patientId);
   retour(base, "ok", "Changement de traitement enregistré.");
+}
+
+
+// Suivi décidé par le médecin : tant qu'il n'est pas démarré, aucun rappel ni alerte n'existe pour le patient.
+async function patientDuMedecin(user, patientId) {
+  const r = await query("SELECT suivi_debut, suivi_fin FROM patient WHERE utilisateur_id = $1 AND medecin_id = $2", [patientId, user.id]);
+  if (!r.rows.length) redirect("/medecin");
+  return r.rows[0];
+}
+
+export async function demarrerSuivi(fd) {
+  const user = await requireRole("medecin");
+  const patientId = entier(fd, "patient_id");
+  const retourVers = txt(fd, "retour") === "liste" ? "/medecin" : `/medecin/${patientId}`;
+  const p = await patientDuMedecin(user, patientId);
+  if (p.suivi_debut && !p.suivi_fin) retour(retourVers, "ok", "Le suivi est déjà en cours.");
+  await query("UPDATE patient SET suivi_debut = now(), suivi_fin = NULL, suivi_motif = '' WHERE utilisateur_id = $1", [patientId]);
+  await tracer(user.id, "suivi", patientId);
+  await notifier(patientId, {
+    type: "suivi",
+    titre: "Votre suivi a commencé",
+    texte: `Le Dr ${user.nom} suit désormais votre tension. Faites votre première mesure dès aujourd'hui : vous recevrez des rappels.`,
+    lien: "/patient/saisie",
+  });
+  retour(retourVers, "ok", "Suivi démarré : les rappels et les alertes sont actifs pour ce patient.");
+}
+
+export async function arreterSuivi(fd) {
+  const user = await requireRole("medecin");
+  const patientId = entier(fd, "patient_id");
+  const base = `/medecin/${patientId}`;
+  const p = await patientDuMedecin(user, patientId);
+  if (!p.suivi_debut || p.suivi_fin) retour(base, "ok", "Aucun suivi en cours.");
+  const motif = txt(fd, "motif").slice(0, 200);
+  await query("UPDATE patient SET suivi_fin = now(), suivi_motif = $1 WHERE utilisateur_id = $2", [motif, patientId]);
+  await tracer(user.id, "suivi", patientId);
+  await notifier(patientId, {
+    type: "suivi",
+    titre: "Votre suivi est terminé",
+    texte: `Le Dr ${user.nom} a mis fin au suivi${motif ? ` (${motif})` : ""}. Les rappels sont arrêtés ; vos données restent consultables.`,
+    lien: "/patient",
+  });
+  retour(base, "ok", "Suivi arrêté : plus de rappels ni d'alertes pour ce patient. Vous pouvez le reprendre à tout moment.");
 }

@@ -6,6 +6,8 @@ import { LIBELLE_STATUT } from "@/lib/statut.js";
 import Messages from "@/components/Messages.js";
 import Icone from "@/components/Icone.js";
 import RechercheLive from "@/components/RechercheLive.js";
+import BoutonEnvoi from "@/components/BoutonEnvoi.js";
+import { demarrerSuivi } from "@/app/actions.js";
 
 export const metadata = { title: "Mes patients" };
 export const dynamic = "force-dynamic";
@@ -52,6 +54,25 @@ export default async function EspaceMedecin({ searchParams }) {
             <div className="kpi kpi-relance"><b>{compte("relance")}</b><span>à relancer</span></div>
             <div className="kpi kpi-vert"><b>{compte("vert")}</b><span>stables</span></div>
           </div>
+
+          {tous.some((p) => p.statut.code === "attente") && (
+            <section className="carte" style={{ marginBottom: 14 }}>
+              <h2 style={{ marginBottom: 2 }}>À mettre en suivi ({compte("attente")})</h2>
+              <p className="doux" style={{ margin: 0 }}>Ces patients se sont inscrits. Tant que vous ne démarrez pas leur suivi, ils ne reçoivent aucun rappel.</p>
+              <ul className="attente-liste">
+                {tous.filter((p) => p.statut.code === "attente").map((p) => (
+                  <li key={p.id}>
+                    <Link href={`/medecin/${p.id}`} className="nom"><b>{p.prenom} {p.nom}</b><small>Inscrit {dateRelative(p.cree_le).toLowerCase()}</small></Link>
+                    <form action={demarrerSuivi}>
+                      <input type="hidden" name="patient_id" value={p.id} />
+                      <input type="hidden" name="retour" value="liste" />
+                      <BoutonEnvoi attente="Démarrage…" className="btn btn-plein" style={{ minHeight: 44 }}>Démarrer le suivi</BoutonEnvoi>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <div className="sous-titre-page">À traiter en priorité</div>
           {prioritaires.length === 0 ? (

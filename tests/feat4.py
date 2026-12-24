@@ -14,7 +14,7 @@ sql("delete from connexion_tentative")
 with sync_playwright() as pw:
     br=pw.chromium.launch(); p=br.new_page(); login(p,"patient.stable"); p.goto(B+"/patient/profil"); p.wait_for_timeout(1000)
     p.fill("#prenom","Koffi-Modifié"); sub(p,"form:has(#prenom) button[type=submit]")
-    ok("mis à jour" in p.inner_text("body") and sql("select prenom from utilisateur where identifiant='patient.stable'")=="Koffi-Modifié","identité modifiée")
+    ok("à jour" in p.inner_text("body") and sql("select prenom from utilisateur where identifiant='patient.stable'")=="Koffi-Modifié","identité modifiée")
     p.fill("#prenom",""); p.evaluate("document.querySelector('#prenom').removeAttribute('required')"); sub(p,"form:has(#prenom) button[type=submit]")
     ok("Renseignez votre prénom" in p.inner_text("body"),"prénom vide refusé")
     p.fill("#date_naissance","1970-05-12"); p.fill("#antecedents","Diabète de type 2"); p.fill("#traitements","Metformine"); sub(p,"form:has(#date_naissance) button[type=submit]")
@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     # autres rôles
     for u,pg in [("medecin.demo","/medecin/profil")]:
         m=br.new_page(); login(m,u); m.goto(B+pg); m.wait_for_timeout(800); m.fill("#nom","Démo-Modifié"); sub(m,"form:has(#prenom) button[type=submit]")
-        ok("mis à jour" in m.inner_text("body"),"médecin : nom modifié")
+        ok("à jour" in m.inner_text("body"),"médecin : nom modifié")
     c=br.new_page(); login(c,"coord.test","Coord1234!"); c.goto(B+"/coordination/profil"); ok(c.locator("#mdp_actuel").count()==1,"coordinateur : formulaires présents")
     a=br.new_page(); login(a,"admin.test","Admin-Test-123456"); a.goto(B+"/admin/profil"); ok(a.locator("#prenom").count()==1,"admin : formulaires présents")
     br.close()
