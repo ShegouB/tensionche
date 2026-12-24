@@ -6,16 +6,13 @@ import { dateRelative } from "@/lib/dates.js";
 import Icone from "@/components/Icone.js";
 import ActiverNotifications from "@/components/ActiverNotifications.js";
 import { pushConfigure } from "@/lib/notifier.js";
-import Messages from "@/components/Messages.js";
-import BoutonEnvoi from "@/components/BoutonEnvoi.js";
-import { testerNotification } from "@/app/actions.js";
 
 export const metadata = { title: "Notifications" };
 export const dynamic = "force-dynamic";
 
 const ICONES = { alerte: "bell", mesure: "pulse", conseil: "msg", oubli: "hist" };
 
-export default async function Notifications({ searchParams }) {
+export default async function Notifications() {
   const user = await getSession();
   if (!user) redirect("/login");
   const r = await query("SELECT * FROM notification WHERE utilisateur_id = $1 ORDER BY cree_le DESC LIMIT 60", [user.id]);
@@ -26,14 +23,10 @@ export default async function Notifications({ searchParams }) {
   return (
     <>
       <div className="entete-page"><div className="texte"><h1>Notifications</h1></div></div>
-      <Messages searchParams={searchParams} />
       {pushConfigure() && (
         <section className="carte">
           <h2 style={{ marginBottom: 8 }}>Sur cet appareil</h2>
           <ActiverNotifications clePublique={process.env.VAPID_PUBLIC_KEY} />
-          <form action={testerNotification} style={{ marginTop: 12 }}>
-            <BoutonEnvoi attente="Envoi…" className="btn btn-contour">Envoyer une notification test</BoutonEnvoi>
-          </form>
         </section>
       )}
       {liste.length === 0 ? (

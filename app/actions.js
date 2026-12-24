@@ -10,7 +10,6 @@ import { validerMesure, niveauMesure } from "@/lib/rules.js";
 import { notifier } from "@/lib/notifier.js";
 import { SYMPTOMES } from "@/lib/symptomes.js";
 import { enregistrerMesure } from "@/lib/mesure-service.js";
-import { testerPush } from "@/lib/notifier.js";
 
 const txt = (fd, k) => String(fd.get(k) ?? "").trim();
 const entier = (fd, k) => {
@@ -459,13 +458,4 @@ export async function arreterSuivi(fd) {
     lien: "/patient",
   });
   retour(base, "ok", "Suivi arrêté : plus de rappels ni d'alertes pour ce patient. Vous pouvez le reprendre à tout moment.");
-}
-
-
-export async function testerNotification() {
-  const user = await getSession();
-  if (!user) redirect("/login");
-  const r = await testerPush(user.id);
-  if (r.envoyes > 0) retour("/notifications", "ok", `Notification de test envoyée à ${r.envoyes} appareil${r.envoyes > 1 ? "s" : ""}. Elle doit apparaître dans quelques secondes, même application fermée.`);
-  retour("/notifications", "erreur", `Aucune notification envoyée. ${r.erreurs.join(" ") || "Raison inconnue."}`);
 }
