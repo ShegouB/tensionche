@@ -11,7 +11,8 @@ import Periode from "@/components/Periode.js";
 import Messages from "@/components/Messages.js";
 import Icone from "@/components/Icone.js";
 import BoutonEnvoi from "@/components/BoutonEnvoi.js";
-import { envoyerConseil, modifierSeuils, ajouterBilan } from "@/app/actions.js";
+import { envoyerConseil, modifierSeuils, ajouterBilan, changerTraitement } from "@/app/actions.js";
+import { listerChangements } from "@/lib/traitements.js";
 import { tracer } from "@/lib/journal.js";
 import { imc, categorieImc } from "@/lib/imc.js";
 
@@ -40,9 +41,10 @@ export default async function DossierPatient({ params, searchParams }) {
   await tracer(user.id, "consultation", id);
   const bilans = (await query("SELECT *, to_char(date_bilan, 'YYYY-MM-DD') AS jour FROM bilan WHERE patient_id = $1 ORDER BY date_bilan DESC, id DESC LIMIT 5", [id])).rows;
   const valImc = imc(p.poids_kg, p.taille_cm);
+  const changements = await listerChangements(id);
 
   const [mr, cr, rr] = await Promise.all([
-    query("SELECT * FROM mesure WHERE patient_id = $1 AND mesure_le > now() - ($2 || ' days')::interval ORDER BY mesure_le DESC LIMIT 300", [id, String(per)]),
+    query("SELECT * FROM mesure WHERE patient_id = $1 AND mesure_le > now() - ($2 || ' days')::interval ORDER BY mesure_le DESC LIMIT 1500", [id, String(per)]),
     query("SELECT * FROM conseil WHERE patient_id = $1 ORDER BY cree_le DESC LIMIT 5", [id]),
     query("SELECT * FROM mesure WHERE patient_id = $1 AND mesure_le > now() - interval '14 days' ORDER BY mesure_le DESC", [id]),
   ]);
@@ -91,7 +93,7 @@ export default async function DossierPatient({ params, searchParams }) {
               <h2>Évolution de la tension</h2>
               <Periode base={`/medecin/${id}`} courante={per} />
             </div>
-            <Courbe mesures={[...mesures].reverse()} seuils={p} rouge />
+            <Courbe mesures={[...mesures].reverse()} seuils={p} rouge marqueurs={changements} />
           </section>
 
           <section className="carte" data-t="mesures">
@@ -163,6 +165,18 @@ export default async function DossierPatient({ params, searchParams }) {
             <h2>Dossier</h2>
             <p><b>Antécédents</b>{p.antecedents || "non renseignés"}</p>
             <p><b>Traitements habituels</b>{p.traitements || "non renseignés"}</p>
+            {changements.length > 0 && (
+              <p><b>Changements de traitement</b>{[...changements].reverse().slice(0, 4).map((c) => `${dateIso(c.jour)} : ${c.description}`).join(" · ")}</p>
+            )}
+            <form action={changerTraitement} className="form-traitement">
+              <input type="hidden" name="patient_id" value={id} />
+              <label htmlFor="debut">Nouveau traitement ou changement</label>
+              <div className="deux">
+                <div><label htmlFor="debut" className="champ-aide">À partir du</label><input id="debut" name="debut" type="date" required max={new Date().toISOString().slice(0, 10)} /></div>
+                <div><label htmlFor="description" className="champ-aide">Traitement (molécules, doses)</label><input id="description" name="description" type="text" maxLength={500} required placeholder="Amlodipine 5 mg le matin" /></div>
+              </div>
+              <BoutonEnvoi attente="Enregistrement…" className="btn btn-contour btn-bloc" style={{ marginTop: 10 }}>Enregistrer le changement</BoutonEnvoi>
+            </form>
             <p><b>Poids et taille</b>{p.poids_kg && p.taille_cm ? `${Number(p.poids_kg)} kg · ${p.taille_cm} cm · IMC ${String(valImc).replace(".", ",")} (${categorieImc(valImc).toLowerCase()})` : "non renseignés par le patient"}</p>
           </section>
 

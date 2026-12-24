@@ -90,6 +90,13 @@ export default async function Profil({ searchParams }) {
       )}
       <InstallLigne />
       <section className="carte">
+        <h2 style={{ marginBottom: 6 }}>Tensiomètre connecté</h2>
+        <p className="doux" style={{ margin: "0 0 12px" }}>Bientôt : votre tensiomètre ou bracelet gonflable compatible Bluetooth enverra directement vos valeurs, sans ressaisie.</p>
+        <button type="button" className="btn btn-contour btn-bloc" disabled aria-disabled="true">Connecter un appareil (bientôt disponible)</button>
+        <p className="champ-aide" style={{ marginTop: 8 }}>En attendant, saisissez vos mesures à la main : elles sont analysées de la même façon.</p>
+      </section>
+
+      <section className="carte">
         <h2 style={{ marginBottom: 6 }}>Qui a consulté mon dossier</h2>
         {acces.length === 0 ? <p className="doux">Aucun accès pour le moment.</p> : (
           <ul className="liste-acces">

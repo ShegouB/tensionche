@@ -8,6 +8,8 @@ import { tracer } from "@/lib/journal.js";
 import { adresseIp, connexionBloquee, noterTentative, MESSAGE_BLOCAGE } from "@/lib/limite.js";
 import { validerMesure, niveauMesure } from "@/lib/rules.js";
 import { notifier } from "@/lib/notifier.js";
+import { SYMPTOMES } from "@/lib/symptomes.js";
+import { enregistrerMesure } from "@/lib/mesure-service.js";
 
 const txt = (fd, k) => String(fd.get(k) ?? "").trim();
 const entier = (fd, k) => {
@@ -136,26 +138,12 @@ export async function saisirMesure(fd) {
 
   const symptomesOui = fd.get("symptomes_oui") === "on";
   const details = txt(fd, "symptomes").slice(0, 500);
-  const symptomes = symptomesOui ? details || "Symptômes signalés" : "";
+  const coches = fd.getAll("sympt").map((id) => SYMPTOMES.find((s) => s.id === id)?.medical).filter(Boolean);
+  const symptomes = symptomesOui ? [...coches, details].filter(Boolean).join(" · ") || "Symptômes signalés" : "";
   const traitementPris = fd.get("traitement_pris") === "on";
 
-  const p = await query("SELECT * FROM patient WHERE utilisateur_id = $1", [user.id]);
-  if (!p.rows.length) retour("/patient", "erreur", "Profil patient introuvable.");
-  const niveau = niveauMesure({ systole, diastole, symptomes }, p.rows[0]);
-
-  await query(
-    `INSERT INTO mesure (patient_id, systole, diastole, pouls, symptomes, traitement_pris, niveau)
-     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-    [user.id, systole, diastole, pouls, symptomes, traitementPris, niveau]
-  );
-  // Notification au médecin référent
-  const med = p.rows[0].medecin_id;
-  const nomPatient = `${user.prenom} ${user.nom}`;
-  if (niveau === "rouge") {
-    await notifier(med, { type: "alerte", titre: `Alerte : ${nomPatient}`, texte: `Mesure ${systole}/${diastole} mmHg${symptomes ? ", symptômes signalés" : ""}.`, lien: `/medecin/${user.id}` });
-  } else {
-    await notifier(med, { type: "mesure", titre: `Nouvelle mesure : ${nomPatient}`, texte: `${systole}/${diastole} mmHg${niveau === "orange" ? " (un peu élevée)" : ""}.`, lien: `/medecin/${user.id}` });
-  }
+  const niveau = await enregistrerMesure({ utilisateur: user, systole, diastole, pouls, symptomes, traitementPris, source: "manuelle" });
+  if (!niveau) retour("/patient", "erreur", "Profil patient introuvable.");
   redirect(`/patient?r=${niveau}`);
 }
 
@@ -393,4 +381,24 @@ export async function changerMotDePasse(fd) {
   if (!ok) retour(base, "erreur", "Le mot de passe actuel est incorrect.");
   await query("UPDATE utilisateur SET mdp_hash = $1 WHERE id = $2", [await bcrypt.hash(nouveau, 10), user.id]);
   retour(base, "ok", "Mot de passe modifié.");
+}
+
+
+export async function changerTraitement(fd) {
+  const user = await requireRole("medecin");
+  const patientId = entier(fd, "patient_id");
+  const base = `/medecin/${patientId}`;
+  const ok = await query("SELECT 1 FROM patient WHERE utilisateur_id = $1 AND medecin_id = $2", [patientId, user.id]);
+  if (!ok.rows.length) redirect("/medecin");
+  const date = txt(fd, "debut");
+  const description = txt(fd, "description").slice(0, 500);
+  const aujourdhui = new Date().toISOString().slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > aujourdhui || date < "2000-01-01") retour(base, "erreur", "Date de changement de traitement invalide.");
+  if (!description) retour(base, "erreur", "Décrivez le traitement (molécules et doses) avant d'enregistrer.");
+  await query("INSERT INTO traitement_changement (patient_id, medecin_id, debut, description) VALUES ($1, $2, $3, $4)", [patientId, user.id, date, description]);
+  // Le traitement le plus récent devient le traitement habituel affiché dans le dossier.
+  const dernier = await query("SELECT description FROM traitement_changement WHERE patient_id = $1 ORDER BY debut DESC, id DESC LIMIT 1", [patientId]);
+  await query("UPDATE patient SET traitements = $1 WHERE utilisateur_id = $2", [dernier.rows[0].description, patientId]);
+  await tracer(user.id, "traitement", patientId);
+  retour(base, "ok", "Changement de traitement enregistré.");
 }

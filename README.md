@@ -88,7 +88,13 @@ Légende : ✅ disponible dans le MVP · 🟡 partiel · ⏳ prévu
 | Prise du traitement (« traitement pris ? ») | Dossier | ✅ |
 | Refus des valeurs impossibles | Dossier (plan de tests) | ✅ |
 | Retour adapté à la valeur : encouragement, refaire la mesure, consigne d'urgence | Dossier | ✅ |
-| Courbes systole / diastole, historique complet (7, 30, 90 jours) | Cahier 3.3 | ✅ |
+| Courbes systole / diastole, historique complet (7, 30, 90 jours, 1 an) | Cahier 3.3 · Retours Dr Didagbe | ✅ |
+| Marqueurs de changement de traitement sur la courbe (clic : traitement en cours à cette date) | Retours Dr Didagbe | ✅ |
+| Liste de symptômes en termes médicaux, avec la formulation courante entre parenthèses | Retours Dr Didagbe | ✅ (liste à valider par des médecins) |
+| Blocage de l'envoi si diastole ≥ systole | Retours Dr Didagbe | ✅ |
+| Module « Vérifier ma tension » sans compte, utilisable hors ligne (dépistage, ESC 2024), suivi sur 3 jours | Retours Dr Didagbe | ✅ |
+| Conditions de mesure illustrées, définition de l'hypertension | Retours Dr Didagbe | ✅ (visuels originaux, à valider) |
+| Tensiomètre connecté (Bluetooth) | Retours Dr Didagbe | 🟡 structure prête, voir `docs/BLUETOOTH.md` |
 | Conseils reçus du médecin, suivi des non lus | Cahier 3.3 · 4.2 | ✅ |
 | Protocole de mesure affiché au moment de la saisie | Dossier | 🟡 |
 | Série de jours consécutifs | Dossier | ✅ |
@@ -134,6 +140,19 @@ Seuils **par défaut**, modifiables par le médecin pour chaque patient. À vali
 | 🟢 Vert | Systole < 140 et diastole < 90 | Message d'encouragement |
 | 🟠 Orange | Systole ≥ 140 ou diastole ≥ 90 | Refaire la mesure après repos |
 | 🔴 Rouge | Systole ≥ 180 ou diastole ≥ 110, ou symptômes | Consigne d'urgence, alerte immédiate |
+
+### Module « Vérifier ma tension » (dépistage, ESC 2024)
+
+Page publique `/verifier`, sans compte. Le calcul se fait dans le navigateur, la page reste utilisable hors ligne après une première visite. La **catégorie la plus grave** s'applique si la systolique et la diastolique n'ont pas la même.
+
+| Catégorie | Au cabinet | À domicile | Message |
+|---|---|---|---|
+| Urgence | Sys ≥ 180 ou Dia ≥ 120 | Sys ≥ 180 ou Dia ≥ 120 | Consultez en urgence immédiatement. |
+| Hypertension suspectée | Sys ≥ 140 ou Dia ≥ 90 | Sys ≥ 135 ou Dia ≥ 85 | Suivi sur 3 jours et consultation. |
+| Tension élevée | 120–139 ou 70–89 | 120–134 ou 70–84 | Hygiène de vie et surveillance. |
+| Non élevée | < 120 et < 70 | < 120 et < 70 | Tension normale, contrôle régulier. |
+
+Un signe d'alerte coché déclenche directement l'urgence. Ces seuils viennent du document de retours du Dr Harold Didagbe et restent à valider. Ils sont distincts des seuils d'alerte personnalisés du suivi des patients ci-dessus.
 
 Statut du patient dans la liste du médecin :
 
@@ -306,7 +325,7 @@ BASE_URL=http://localhost:3000 python3 tests/e2e.py
 
 La dernière ligne doit indiquer `ECHECS: aucun`.
 
-Un test (`tests/feat5.py`) couvre l'inscription patient en trois étapes. Un test (`tests/feat4.py`) couvre la modification du profil, et `tests/debord.py` vérifie l'absence de débordement horizontal à 390 px. Un test (`tests/feat3.py`) couvre le rôle administrateur. Un test dédié (`tests/feat2.py`) couvre le profil médical, le rôle coordinateur, la limitation des tentatives et le journal d'accès (il demande `DOCTOR_INVITE_CODE` dans son environnement). Un autre (`tests/feat.py`) couvre les rappels et les notifications : formulaire et validations, envoi simulé avec relance sans doublon, notification d'alerte au médecin. Il demande `CRON_SECRET=secret-de-test-0123456789` et `RAPPELS_SIMULATION_HEURE=1` dans l'environnement du serveur de test, et ne doit jamais tourner sur une base réelle.
+Un test (`tests/feat6.py`) couvre le module « Vérifier ma tension » (catégories, hors ligne, suivi sur 3 jours), la liste de symptômes, le blocage diastole ≥ systole, l'historique 1 an et les marqueurs de traitement. Un test (`tests/feat5.py`) couvre l'inscription patient en trois étapes. Un test (`tests/feat4.py`) couvre la modification du profil, et `tests/debord.py` vérifie l'absence de débordement horizontal à 390 px. Un test (`tests/feat3.py`) couvre le rôle administrateur. Un test dédié (`tests/feat2.py`) couvre le profil médical, le rôle coordinateur, la limitation des tentatives et le journal d'accès (il demande `DOCTOR_INVITE_CODE` dans son environnement). Un autre (`tests/feat.py`) couvre les rappels et les notifications : formulaire et validations, envoi simulé avec relance sans doublon, notification d'alerte au médecin. Il demande `CRON_SECRET=secret-de-test-0123456789` et `RAPPELS_SIMULATION_HEURE=1` dans l'environnement du serveur de test, et ne doit jamais tourner sur une base réelle.
 
 ## Sécurité et confidentialité
 
@@ -331,7 +350,7 @@ Un test (`tests/feat5.py`) couvre l'inscription patient en trois étapes. Un tes
 | 1 · Cadrage | Règles d'alerte avec le cardiologue, dictionnaire de données, maquettes, consentement | 🟡 maquettes faites, reste à valider |
 | 2 · Plateforme | Interfaces patient et médecin, règles, sécurité, rappels WhatsApp / SMS, notifications | 🟡 MVP livré, rappels et notifications codés, à éprouver avec un vrai fournisseur |
 | 3 · Pilote | 20 à 30 patients volontaires, 8 à 12 semaines, indicateurs | ⏳ |
-| 4 · Mesure automatique | Tensiomètre validé en Bluetooth, import et contrôle de cohérence | ⏳ |
+| 4 · Mesure automatique | Tensiomètre validé en Bluetooth, import et contrôle de cohérence | 🟡 structure prête (`docs/BLUETOOTH.md`), appareil à choisir |
 | Ensuite | IA : tendances, risque d'abandon, priorisation | ⏳ |
 
 **Indicateurs visés pour le pilote** : au moins 80 % des mesures prévues réalisées, délai alerte → réponse inférieur à 24 h, saisie en moins de 2 minutes par un patient novice.

@@ -1,7 +1,9 @@
 // Service worker minimal : l'application a besoin du réseau pour saisir et lire les données de santé.
 // Il met en cache uniquement la page "hors ligne" et les icônes ; les pages sont toujours demandées au serveur.
-const CACHE = "tensiontche-v2";
+const CACHE = "tensiontche-v3";
 const FICHIERS = ["/offline.html", "/icons/icon-192.png"];
+// Le module « Vérifier ma tension » reste utilisable hors ligne : sa page et ses scripts sont gardés en cache après une première visite.
+const PAGES_HORS_LIGNE = ["/verifier"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHIERS)));
@@ -20,7 +22,26 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin === self.location.origin && url.pathname.startsWith("/_next/static/")) {
+    event.respondWith(
+      caches.match(req).then((hit) => hit || fetch(req).then((rep) => {
+        if (rep.ok) { const copie = rep.clone(); caches.open(CACHE).then((c) => c.put(req, copie)); }
+        return rep;
+      }))
+    );
+    return;
+  }
   if (req.mode === "navigate") {
+    if (PAGES_HORS_LIGNE.includes(url.pathname)) {
+      event.respondWith(
+        fetch(req).then((rep) => {
+          if (rep.ok) { const copie = rep.clone(); caches.open(CACHE).then((c) => c.put(req, copie)); }
+          return rep;
+        }).catch(() => caches.match(req).then((hit) => hit || caches.match("/offline.html")))
+      );
+      return;
+    }
     event.respondWith(fetch(req).catch(() => caches.match("/offline.html")));
   }
 });

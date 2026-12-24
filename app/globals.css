@@ -958,3 +958,58 @@ input:not([type]) { width: 100%; min-height: 52px; padding: 12px 16px; font: inh
 .barres-7j i { display: block; width: 100%; max-width: 34px; border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, #1488e8, #0a5cb8); min-height: 6px; transition: height .6s var(--ease); }
 .barres-7j .val { font-weight: 800; font-size: .8rem; color: var(--nuit); }
 .barres-7j .jr { font-size: .7rem; font-weight: 700; color: var(--doux); }
+
+/* ---------- module « Vérifier ma tension » ---------- */
+.page-verif { min-height: 100vh; background: var(--fond, #f3f8fc); }
+.verif-tete { display: flex; align-items: center; gap: 14px; padding: 14px 18px; max-width: 760px; margin: 0 auto; }
+.verif-corps { max-width: 760px; margin: 0 auto; padding: 4px 18px 60px; display: grid; gap: 16px; }
+.verif-corps h1 { margin: 6px 0 0; }
+.verif-corps h2 { font-size: 1.15rem; margin: 0 0 10px; }
+.verif input[type="number"] { width: 100%; }
+.verif-lieu { border: 0; padding: 0; margin: 16px 0 0; min-width: 0; }
+.verif-lieu legend { font-weight: 800; margin-bottom: 8px; padding: 0; }
+.obl { font-weight: 700; font-size: .72rem; color: var(--rouge-vif); text-transform: uppercase; letter-spacing: .05em; margin-left: 6px; }
+.liste-signes { background: #fff; border: 1px solid var(--bord); border-radius: 18px; padding: 8px 16px 14px; margin-top: 10px; display: grid; }
+.liste-signes .case { margin-top: 12px; }
+.liste-signes small { display: block; color: var(--doux); font-weight: 500; }
+.verif-actions { display: grid; gap: 10px; margin-top: 12px; }
+@media (min-width: 560px) { .verif-actions { grid-template-columns: 1fr 1fr; } }
+.verif-actions .btn { text-align: center; }
+.verif-info { margin: 10px 0 0; font-weight: 700; color: var(--bleu-f, #0a3d7a); }
+.verif .simu-carte b, .verif .simu-carte span { display: block; }
+.verif .simu-carte span + span { margin-top: 4px; }
+.retour-urgence { background: #7f1d1d; border-color: #7f1d1d; color: #fff; }
+.ico-urgence { background: #450a0a; }
+.btn-appel { display: inline-block; margin-top: 10px; background: #fff; color: #7f1d1d; font-weight: 800; border-radius: 12px; padding: 10px 16px; text-decoration: none; }
+.lieu-res { display: block; margin-top: 6px; opacity: .8; }
+.verif-suivi, .verif-histo { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--gris-c); }
+.verif-suivi h3, .verif-histo h3 { margin: 0 0 6px; font-size: 1rem; }
+.verif-suivi .simu-carte { margin-top: 10px; }
+.verif-histo ul { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
+.verif-histo li { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; font-size: .9rem; }
+.verif-histo li span:nth-child(2) { color: var(--doux); }
+.lien-discret { background: none; border: 0; color: var(--bleu); font-weight: 700; padding: 10px 0; cursor: pointer; text-decoration: underline; min-height: 44px; }
+.conditions { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.conditions li { display: grid; gap: 4px; align-content: start; }
+.conditions b { font-size: .98rem; }
+.conditions span { color: var(--doux); font-size: .88rem; }
+.picto-cadre { background: var(--bleu-c, #e3f0fc); border-radius: 16px; padding: 8px; }
+.picto { width: 100%; height: auto; display: block; }
+.verif-def p, .verif-cta p { margin: 0; }
+.verif-compact .liste-signes { max-height: 300px; overflow: auto; }
+
+/* ---------- marqueurs de traitement sur la courbe ---------- */
+.repere { cursor: pointer; outline: none; }
+.repere-ligne { stroke: #dc2626; stroke-width: 1.5; stroke-dasharray: 3 4; opacity: .55; }
+.repere-pt { fill: #dc2626; stroke: #fff; stroke-width: 2; transition: r .15s; }
+.repere:focus-visible .repere-pt { stroke: #0a2540; stroke-width: 2.5; }
+.leg-repere::before { background: #dc2626 !important; border-radius: 50%; }
+.repere-info { background: #fff5f5; border: 1px solid #fca5a5; border-radius: 14px; padding: 10px 14px; margin: 8px 0 0; display: grid; gap: 2px; font-size: .92rem; }
+.repere-info b { color: #7f1d1d; }
+.leg-repere::before { width: 10px !important; height: 10px !important; }
+.conditions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 700px) { .conditions { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.conditions li { font-size: .9rem; }
+.conditions b { font-size: .92rem; }
+.conditions span { font-size: .82rem; }
+.picto { max-height: 120px; }

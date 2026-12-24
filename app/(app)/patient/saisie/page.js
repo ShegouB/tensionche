@@ -5,6 +5,8 @@ import Stepper from "@/components/Stepper.js";
 import BoutonEnvoi from "@/components/BoutonEnvoi.js";
 import Messages from "@/components/Messages.js";
 import Icone from "@/components/Icone.js";
+import SymptomesSaisie from "@/components/SymptomesSaisie.js";
+import GardeTension from "@/components/GardeTension.js";
 import { saisirMesure } from "@/app/actions.js";
 
 export const metadata = { title: "Saisir ma mesure" };
@@ -31,6 +33,7 @@ export default async function Saisie({ searchParams }) {
           <Stepper id="systole" name="systole" label="Systole" aide="le chiffre du haut" min={60} max={260} depart={d?.systole ?? 120} actif />
           <Stepper id="diastole" name="diastole" label="Diastole" aide="le chiffre du bas" min={30} max={160} depart={d?.diastole ?? 80} />
         </div>
+        <GardeTension />
         <div className="ligne-champ">
           <label htmlFor="pouls"><Icone n="pulse" size={22} /> Pouls <span className="champ-aide">(facultatif)</span></label>
           <input id="pouls" name="pouls" type="number" inputMode="numeric" min="30" max="220" placeholder="72" />
@@ -40,17 +43,7 @@ export default async function Saisie({ searchParams }) {
           <input id="traitement_pris" name="traitement_pris" type="checkbox" />
           <span className="piste" aria-hidden="true" />
         </label>
-        <div className="bloc-symptomes">
-          <label className="interrupteur" htmlFor="symptomes_oui">
-            <span>J'ai des symptômes<small>maux de tête forts, vertiges, douleur dans la poitrine, vision trouble…</small></span>
-            <input id="symptomes_oui" name="symptomes_oui" type="checkbox" />
-            <span className="piste" aria-hidden="true" />
-          </label>
-          <div className="precisions">
-            <label htmlFor="symptomes" style={{ marginTop: 0 }}>Précisions <span className="champ-aide">(facultatif)</span></label>
-            <input id="symptomes" name="symptomes" type="text" maxLength={500} />
-          </div>
-        </div>
+        <SymptomesSaisie />
         <div className="bas-fixe">
           <BoutonEnvoi attente="Enregistrement…">Enregistrer ma mesure</BoutonEnvoi>
         </div>

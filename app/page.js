@@ -6,7 +6,7 @@ import Icone from "@/components/Icone.js";
 import NavSite from "@/components/NavSite.js";
 import TelVivant from "@/components/TelVivant.js";
 import ListeTri from "@/components/ListeTri.js";
-import Simulateur from "@/components/Simulateur.js";
+import Verificateur from "@/components/Verificateur.js";
 import Reveal from "@/components/Reveal.js";
 import { IlluMesure, IlluComprendre, IlluMedecin, EcgFond } from "@/components/Illus.js";
 
@@ -141,10 +141,10 @@ export default async function Accueil() {
               <div className="sur-titre" style={{ color: "#9fd0fb" }}>Essayez par vous-même</div>
               <h2>Que dirait l'application pour votre mesure ?</h2>
               <p style={{ marginTop: 14 }}>
-                Entrez une tension et voyez tout de suite le message que recevrait un patient : dans la cible, un peu élevée, ou très élevée.
+                Entrez une tension, indiquez où vous l'avez mesurée et obtenez tout de suite votre résultat et la conduite à tenir, selon les recommandations ESC 2024. Sans compte, même sans connexion.
               </p>
             </div>
-            <div data-reveal className="rev" style={{ "--i": 1 }}><Simulateur /></div>
+            <div data-reveal className="rev" style={{ "--i": 1 }}><div className="carte" style={{ color: "var(--nuit)" }}><Verificateur compact /></div></div>
           </div>
         </section>
 
@@ -304,7 +304,7 @@ export default async function Accueil() {
                 <a href="#comment">Comment ça marche</a><a href="#application">L'application</a><a href="#medecins">Pour les médecins</a><a href="#projet">Le projet</a><a href="#confidentialite">Confidentialité</a>
               </nav>
               <nav aria-label="Accès">
-                <Link href="/login">Se connecter</Link><Link href="/register">Créer un compte patient</Link><Link href="/login?role=medecin">Espace professionnel</Link>
+                <Link href="/verifier">Vérifier ma tension</Link><Link href="/login">Se connecter</Link><Link href="/register">Créer un compte patient</Link><Link href="/login?role=medecin">Espace professionnel</Link>
               </nav>
             </div>
             <p className="s-avert">TensionTché aide au suivi mais ne remplace pas un avis médical. En cas de symptômes ou de malaise, contactez immédiatement un médecin ou les urgences.</p>

@@ -5,6 +5,7 @@ import { TZ, dateLongue, dateRelative, serieJours, initiales } from "@/lib/dates
 import { MESSAGES, LIBELLE_NIVEAU } from "@/lib/rules.js";
 import { lirePeriode } from "@/lib/periode.js";
 import Courbe from "@/components/Courbe.js";
+import { listerChangements } from "@/lib/traitements.js";
 import Periode from "@/components/Periode.js";
 import Messages from "@/components/Messages.js";
 import Icone from "@/components/Icone.js";
@@ -21,7 +22,7 @@ export default async function AccueilPatient({ searchParams }) {
   const [pr, mr, cr, jr, sr, dr] = await Promise.all([
     query("SELECT * FROM patient WHERE utilisateur_id = $1", [user.id]),
     query(
-      "SELECT * FROM mesure WHERE patient_id = $1 AND mesure_le > now() - ($2 || ' days')::interval ORDER BY mesure_le DESC LIMIT 200",
+      "SELECT * FROM mesure WHERE patient_id = $1 AND mesure_le > now() - ($2 || ' days')::interval ORDER BY mesure_le DESC LIMIT 1500",
       [user.id, String(p)]
     ),
     query(
@@ -124,7 +125,7 @@ export default async function AccueilPatient({ searchParams }) {
           <h2>Mon évolution</h2>
           <Periode base="/patient" courante={p} />
         </div>
-        <Courbe mesures={[...mesures].reverse()} seuils={patient} />
+        <Courbe mesures={[...mesures].reverse()} seuils={patient} marqueurs={await listerChangements(user.id)} />
       </section>
 
       {conseil && (
