@@ -13,6 +13,7 @@ import Icone from "@/components/Icone.js";
 import BoutonEnvoi from "@/components/BoutonEnvoi.js";
 import { envoyerConseil, modifierSeuils, ajouterBilan, changerTraitement, demarrerSuivi, arreterSuivi } from "@/app/actions.js";
 import { listerChangements } from "@/lib/traitements.js";
+import { calculerSeries } from "@/lib/series.js";
 import { tracer } from "@/lib/journal.js";
 import { imc, categorieImc } from "@/lib/imc.js";
 
@@ -51,6 +52,7 @@ export default async function DossierPatient({ params, searchParams }) {
   const mesures = mr.rows;
   const statut = statutPatient(rr.rows, new Date(), { debut: p.suivi_debut, fin: p.suivi_fin });
   const etat = etatSuivi({ debut: p.suivi_debut, fin: p.suivi_fin });
+  const series = calculerSeries(rr.rows.map((m) => m.mesure_le), p.suivi_debut, p.suivi_fin);
   const derniere = rr.rows[0];
   const dernierMsg = statut.code === "rouge" && derniere
     ? `${derniere.systole}/${derniere.diastole} mmHg ${dateRelative(derniere.mesure_le).toLowerCase()}${derniere.symptomes ? `, symptômes : ${derniere.symptomes}` : ""}.`
@@ -85,7 +87,16 @@ export default async function DossierPatient({ params, searchParams }) {
         {etat === "actif" ? (
           <>
             <p className="etat">Suivi en cours depuis le {dateLongue(new Date(p.suivi_debut)).toLowerCase()}</p>
-            <p className="doux">Rappels (3 par jour maximum), alertes et statuts sont actifs pour ce patient.</p>
+            <p>
+              {series.sans > 0 ? (
+                <span className="chip-serie chip-serie-rate">{series.sans} jour{series.sans > 1 ? "s" : ""} sans mesure de suite</span>
+              ) : series.avec > 0 ? (
+                <span className="chip-serie chip-serie-ok">{series.avec} jour{series.avec > 1 ? "s" : ""} de suite avec mesure</span>
+              ) : (
+                <span className="chip-serie chip-serie-ok">Première mesure attendue aujourd'hui</span>
+              )}
+            </p>
+            <p className="doux">Rappels (4 par jour maximum), alertes et statuts sont actifs pour ce patient.</p>
             <form action={arreterSuivi} className="relance-form">
               <input type="hidden" name="patient_id" value={id} />
               <label htmlFor="motif" className="sr">Motif de l'arrêt (facultatif)</label>

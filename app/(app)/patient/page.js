@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/auth.js";
 import { query } from "@/lib/db.js";
-import { TZ, dateLongue, dateRelative, serieJours, initiales } from "@/lib/dates.js";
+import { TZ, dateLongue, dateRelative, initiales } from "@/lib/dates.js";
+import { calculerSeries } from "@/lib/series.js";
 import { MESSAGES, LIBELLE_NIVEAU } from "@/lib/rules.js";
 import { lirePeriode } from "@/lib/periode.js";
 import Courbe from "@/components/Courbe.js";
@@ -49,10 +50,8 @@ export default async function AccueilPatient({ searchParams }) {
   const conseil = cr.rows[0];
   const fait = jr.rows[0].fait;
   const sept = sr.rows[0];
-  const serie = serieJours(dr.rows.map((r) => r.mesure_le));
-  const cle = (d) => new Intl.DateTimeFormat("fr-CA", { timeZone: TZ }).format(d);
-  const jours = new Set(dr.rows.map((r) => cle(new Date(r.mesure_le))));
-  const sept_jours = Array.from({ length: 7 }, (_, i) => cle(new Date(Date.now() - (6 - i) * 86400000))).map((k) => jours.has(k));
+  const { avec: serie, sans, jours: sept_jours } = calculerSeries(dr.rows.map((r) => r.mesure_le), patient.suivi_debut, patient.suivi_fin);
+  const faitsSur7 = sept_jours.filter((j) => j.etat === "fait").length;
   const heure = Number(new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, hour: "numeric", hour12: false }).format(new Date()));
   const salut = heure >= 18 || heure < 5 ? "Bonsoir" : "Bonjour";
   const creneau = heure >= 14 ? "du soir" : "du matin";
@@ -97,9 +96,13 @@ export default async function AccueilPatient({ searchParams }) {
           {fait ? "Mesure du jour enregistrée" : `Mesure ${creneau} à faire`}
         </small>
         <h2>{fait ? "Merci, votre médecin a bien reçu votre mesure." : "Prenez 5 minutes de repos, puis mesurez."}</h2>
-        <div className="serie-jours" role="img" aria-label={`Mesures des 7 derniers jours : ${sept_jours.filter(Boolean).length} sur 7`}>
-          {sept_jours.map((ok, i) => <span key={i} className={ok ? "ok" : ""}>{ok ? <Icone n="check" size={14} w={3} /> : null}</span>)}
-          {serie > 1 && <em>{serie} jours de suite</em>}
+        <div className="serie-jours" role="img" aria-label={`7 derniers jours : ${faitsSur7} avec mesure${sans > 0 ? `, ${sans} jour${sans > 1 ? "s" : ""} sans mesure de suite` : ""}`}>
+          {sept_jours.map((j) => (
+            <span key={j.cle} className={j.etat === "fait" ? "ok" : j.etat === "manque" ? "rate" : ""}>
+              {j.etat === "fait" ? <Icone n="check" size={14} w={3} /> : j.etat === "manque" ? <Icone n="close" size={14} w={3} /> : null}
+            </span>
+          ))}
+          {sans > 0 ? <em className="em-rate">{sans} jour{sans > 1 ? "s" : ""} sans mesure</em> : serie > 1 ? <em>{serie} jours de suite</em> : null}
         </div>
         <Link href="/patient/saisie" className={`btn btn-grand ${fait ? "btn-contour" : "btn-blanc"}`}>
           <Icone n="plus" size={20} w={2.6} /> {fait ? "Saisir une autre mesure" : "Saisir ma mesure"}
@@ -127,7 +130,11 @@ export default async function AccueilPatient({ searchParams }) {
         <div className="chiffres">
           <div className="chiffre"><b><Compte v={sept.n} /></b><span>mesures sur 7 jours</span></div>
           <div className="chiffre"><b>{sept.pris}/{sept.n}</b><span>traitement pris</span></div>
-          <div className="chiffre chiffre-or"><b><Compte v={serie} /> j</b><span>{serie > 1 ? "de suite, bravo" : "de suite"}</span></div>
+          {sans > 0 ? (
+            <div className="chiffre chiffre-rouge"><b><Compte v={sans} /> j</b><span>sans mesure de suite</span></div>
+          ) : (
+            <div className="chiffre chiffre-serie"><b><Compte v={serie} /> j</b><span>{serie > 1 ? "de suite, bravo" : "de suite"}</span></div>
+          )}
         </div>
       </div>
 

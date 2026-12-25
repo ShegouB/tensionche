@@ -1,4 +1,4 @@
-# Suivi démarré/arrêté par le médecin + rappels « façon Duolingo » (3 par jour, arrêt dès la mesure).
+# Suivi démarré/arrêté par le médecin + rappels « façon Duolingo » (4 par jour, jour raté, séries, arrêt dès la mesure).
 # Demande RAPPELS_SIMULATION_HEURE=1 et CRON_SECRET=secret-de-test-0123456789 côté serveur de test.
 import os, subprocess, json, urllib.request, datetime
 from playwright.sync_api import sync_playwright
@@ -17,7 +17,7 @@ sql("delete from connexion_tentative")
 D=datetime.datetime.utcnow().date()
 def t(jours,h): return (datetime.datetime.combine(D,datetime.time(h))+datetime.timedelta(days=jours)).strftime("%Y-%m-%dT%H:00:00Z")  # heures UTC ; Bénin = UTC+1
 def n_rappels(pid,jours=None):
-    q=f"select count(*) from rappel_envoi where patient_id={pid}"
+    q=f"select count(*) from rappel_envoi where patient_id={pid} and creneau='jour'"
     if jours is not None: q+=f" and jour='{(D+datetime.timedelta(days=jours)).isoformat()}'"
     return int(sql(q))
 with sync_playwright() as pw:
@@ -64,16 +64,25 @@ with sync_playwright() as pw:
     run(t(1,10))  # 11:00 Bénin
     ok(sql(f"select titre from notification where utilisateur_id={pid} and type='rappel' order by id desc limit 1")=="Ne perdez pas votre série !","rappel 2 : série en jeu")
     run(t(1,19))  # 20:00 Bénin
-    ok(sql(f"select titre from notification where utilisateur_id={pid} and type='rappel' order by id desc limit 1")=="Dernière chance aujourd'hui","rappel 3 : dernière chance")
-    run(t(1,21))
-    ok(n_rappels(pid,1)==3,"3 rappels par jour au maximum : "+str(n_rappels(pid,1)))
-    ok("email:simule" in sql(f"select detail from rappel_envoi where patient_id={pid} and jour='{(D+datetime.timedelta(days=1)).isoformat()}' and etape=3"),"canal e-mail pris en compte (simulé)")
+    ok(sql(f"select titre from notification where utilisateur_id={pid} and type='rappel' order by id desc limit 1")=="Il reste quelques heures","rappel 3 : il reste quelques heures")
+    run(t(1,20))  # 21:00 Bénin, 3 h avant minuit
+    ok(sql(f"select titre from notification where utilisateur_id={pid} and type='rappel' order by id desc limit 1")=="Dernière chance aujourd'hui","rappel 4 à 21 h : dernière chance")
+    run(t(1,22))
+    ok(n_rappels(pid,1)==4,"4 rappels par jour au maximum : "+str(n_rappels(pid,1)))
+    ok("email:simule" in sql(f"select detail from rappel_envoi where patient_id={pid} and jour='{(D+datetime.timedelta(days=1)).isoformat()}' and etape=4"),"canal e-mail pris en compte (simulé)")
     # --- retard du planificateur : un seul rappel (le plus récent)
     run(t(2,19))
-    ok(n_rappels(pid,2)==3 and sql(f"select count(*) from rappel_envoi where patient_id={pid} and statut='ignore'")=="2","retard : 1 rappel envoyé, 2 ignorés")
+    ok(sql(f"select count(*) from rappel_envoi where patient_id={pid} and creneau='jour' and jour='{(D+datetime.timedelta(days=2)).isoformat()}' and statut='ignore'")=="2","retard : 1 rappel envoyé, 2 ignorés")
+    ok(sql(f"select titre from notification where utilisateur_id={pid} and type='rappel' order by id desc limit 1")=="Vous avez raté votre mesure d'hier","jour sans mesure : « vous avez raté votre mesure d'hier »")
+    ok("1 jour" in sql(f"select texte from notification where utilisateur_id={pid} and type='rappel' order by id desc limit 1") or "aucune mesure hier" in sql(f"select texte from notification where utilisateur_id={pid} and type='rappel' order by id desc limit 1"),"texte : aucune mesure hier")
+    run(t(2,20))
+    ok(sql(f"select count(*) from notification where utilisateur_id={pid} and titre like 'Vous avez raté%'")=="1","mesure ratée annoncée une seule fois")
+    # série sans mesure visible (rouge) côté patient
+    p.goto(B+"/patient"); p.wait_for_timeout(1200)
+    ok(p.locator(".serie-jours span.rate").count()==0,"(avant: suivi démarré aujourd'hui, jours précédents hors suivi)")
     # --- mesure faite : les rappels s'arrêtent
     dm=(D+datetime.timedelta(days=3)).isoformat()
-    sql(f"insert into mesure (patient_id,systole,diastole,niveau,mesure_le) values ({pid},120,75,'vert','{dm} 07:30:00+00')")
+    sql(f"insert into mesure (patient_id,systole,diastole,niveau,mesure_le) values ({pid},120,75,'vert','{dm} 06:30:00+00')")
     run(t(3,7)); run(t(3,10)); run(t(3,19))
     ok(n_rappels(pid,3)==0,"mesure faite : aucun rappel ce jour-là")
     # --- avant la date de début, rien ne part (rappel du matin d'un suivi démarré l'après-midi)

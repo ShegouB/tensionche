@@ -23,6 +23,7 @@ const CHEMINS = {
   down: "M12 3v12M7 10l5 5 5-5M5 21h14",
   minus: "M5 12h14",
   arrow: "M5 12h14M13 6l6 6-6 6",
+  close: "M6 6l12 12M18 6L6 18",
 };
 
 // Jeu d'icônes TensionTché : trait arrondi ; `plein` ajoute le remplissage turquoise doux de l'état actif.

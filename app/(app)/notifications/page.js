@@ -7,8 +7,6 @@ import Icone from "@/components/Icone.js";
 import ActiverNotifications from "@/components/ActiverNotifications.js";
 import { pushConfigure } from "@/lib/notifier.js";
 import Messages from "@/components/Messages.js";
-import BoutonEnvoi from "@/components/BoutonEnvoi.js";
-import { testerNotification } from "@/app/actions.js";
 
 export const metadata = { title: "Notifications" };
 export const dynamic = "force-dynamic";
@@ -31,9 +29,6 @@ export default async function Notifications({ searchParams }) {
         <section className="carte">
           <h2 style={{ marginBottom: 8 }}>Sur cet appareil</h2>
           <ActiverNotifications clePublique={process.env.VAPID_PUBLIC_KEY} />
-          <form action={testerNotification} style={{ marginTop: 12 }}>
-            <BoutonEnvoi attente="Envoi…" className="btn btn-contour">Envoyer une notification test</BoutonEnvoi>
-          </form>
         </section>
       )}
       {liste.length === 0 ? (

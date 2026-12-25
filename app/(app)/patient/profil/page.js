@@ -64,7 +64,7 @@ export default async function Profil({ searchParams }) {
       </section>
       <section className="carte">
         <h2 style={{ marginBottom: 6 }}>Rappels de mesure</h2>
-        <p className="doux" style={{ marginBottom: 14 }}>Pendant votre suivi, jusqu'à 3 rappels par jour tant que votre mesure n'est pas faite : à l'heure du matin, 3 heures plus tard, puis le soir. Ils s'arrêtent dès que vous avez mesuré. Aucun chiffre de santé n'est envoyé par message.</p>
+        <p className="doux" style={{ marginBottom: 14 }}>Pendant votre suivi, jusqu'à 4 rappels par jour tant que votre mesure n'est pas faite : à l'heure du matin, 3 heures plus tard, à l'heure du soir, puis un dernier à 21 h. Ils s'arrêtent dès que vous avez mesuré. Aucun chiffre de santé n'est envoyé par message.</p>
         {!p.suivi_debut && <p className="astuce">Votre médecin n'a pas encore démarré votre suivi : les rappels commenceront à ce moment-là.</p>}
         <form action={enregistrerRappels} className="form-rappels">
           <label className="case"><input type="checkbox" name="rappel_push" defaultChecked={p.rappel_push} /><span>Notifications sur cet appareil{pushConfigure() ? "" : " (non disponibles sur ce serveur)"}</span></label>

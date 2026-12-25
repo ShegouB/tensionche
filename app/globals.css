@@ -1027,3 +1027,15 @@ input:not([type]) { width: 100%; min-height: 52px; padding: 12px 16px; font: inh
 .bloc-suivi { background: #f4f9ff; border: 1px solid var(--bord); border-radius: 18px; padding: 14px 16px; margin-top: 14px; display: grid; gap: 10px; }
 .bloc-suivi p { margin: 0; }
 .bloc-suivi .etat { font-weight: 800; }
+
+/* ---------- séries avec et sans mesure ---------- */
+.serie-jours span.rate { background: #ef4444; color: #fff; }
+.serie-jours em.em-rate { color: #fecaca; }
+.defi-fait .serie-jours em.em-rate { color: #b91c1c; }
+.defi-fait .serie-jours span.rate { background: #ef4444; }
+.chiffre-serie b { color: #0b8f7e; }
+.chiffre-rouge { background: #fef2f2; }
+.chiffre-rouge b { color: #b91c1c; }
+.chip-serie { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: .88rem; padding: 6px 12px; border-radius: 999px; }
+.chip-serie-ok { background: #d9f3ee; color: #08695c; }
+.chip-serie-rate { background: #fee2e2; color: #b91c1c; }
