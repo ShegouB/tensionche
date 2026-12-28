@@ -2,6 +2,7 @@ import { requireRole } from "@/lib/auth.js";
 import { query } from "@/lib/db.js";
 import { initiales, dateIso, dateRelative } from "@/lib/dates.js";
 import { deconnexion, enregistrerRappels } from "@/app/actions.js";
+import ActiverNotifications from "@/components/ActiverNotifications.js";
 import { pushConfigure } from "@/lib/notifier.js";
 import InstallLigne from "@/components/InstallLigne.js";
 import Icone from "@/components/Icone.js";
@@ -66,7 +67,7 @@ export default async function Profil({ searchParams }) {
         <p className="doux" style={{ marginBottom: 14 }}>Pendant votre suivi, jusqu'à 4 rappels par jour tant que votre mesure n'est pas faite : à l'heure du matin, 3 heures plus tard, à l'heure du soir, puis un dernier à 21 h. Ils s'arrêtent dès que vous avez mesuré. Aucun chiffre de santé n'est envoyé par message.</p>
         {!p.suivi_debut && <p className="astuce">Votre médecin n'a pas encore démarré votre suivi : les rappels commenceront à ce moment-là.</p>}
         <form action={enregistrerRappels} className="form-rappels">
-          <label className="case"><input type="checkbox" name="rappel_push" defaultChecked={p.rappel_push} /><span>Recevoir les rappels par notification{pushConfigure() ? "" : " (non disponibles sur ce serveur)"}</span></label>
+          <label className="case"><input type="checkbox" name="rappel_push" defaultChecked={p.rappel_push} /><span>Notifications sur cet appareil{pushConfigure() ? "" : " (non disponibles sur ce serveur)"}</span></label>
           <label className="case"><input type="checkbox" name="rappel_email" defaultChecked={p.rappel_email} disabled={!user.email} /><span>{user.email ? `E-mail à ${user.email}` : "E-mail : ajoutez votre adresse dans « Mes informations »"}</span></label>
           <fieldset className="choix-canal">
             <legend>Et aussi par message sur mon téléphone</legend>
@@ -84,6 +85,12 @@ export default async function Profil({ searchParams }) {
           <button type="submit" className="btn btn-plein">Enregistrer</button>
         </form>
       </section>
+      {pushConfigure() && (
+        <section className="carte">
+          <h2 style={{ marginBottom: 8 }}>Notifications</h2>
+          <ActiverNotifications clePublique={process.env.VAPID_PUBLIC_KEY} />
+        </section>
+      )}
       <InstallLigne />
       <section className="carte">
         <h2 style={{ marginBottom: 6 }}>Tensiomètre connecté</h2>

@@ -7,8 +7,6 @@ import { deconnexion } from "@/app/actions.js";
 import Marque from "@/components/Marque.js";
 import Nav from "@/components/Nav.js";
 import Icone from "@/components/Icone.js";
-import InviteNotifications from "@/components/InviteNotifications.js";
-import { pushConfigure } from "@/lib/notifier.js";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +34,6 @@ export default async function CoqueApp({ children }) {
 
   return (
     <div className="coque">
-      {pushConfigure() && <InviteNotifications clePublique={process.env.VAPID_PUBLIC_KEY} />}
       <aside className="lateral">
         <Marque href={accueil} />
         <Nav role={user.role} badges={badges} variante="lateral" />
