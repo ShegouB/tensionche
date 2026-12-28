@@ -7,7 +7,7 @@ import "@fontsource/plus-jakarta-sans/latin-800.css";
 import PwaRegister from "@/components/PwaRegister.js";
 
 export const metadata = {
-  title: { default: "TensionTché — ma tension, suivie avec mon médecin", template: "%s — TensionTché" },
+  title: { default: "TensionTché - ma tension, suivie avec mon médecin", template: "%s - TensionTché" },
   description: "Suivi à distance des patients hypertendus : saisie de la tension, courbes, alertes et conseils du médecin.",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
