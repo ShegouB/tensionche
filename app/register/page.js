@@ -76,10 +76,16 @@ export default async function InscriptionPatient({ searchParams }) {
           <div>
           <label htmlFor="date_naissance">Date de naissance <span className="champ-aide">(facultatif)</span></label>
           <input id="date_naissance" name="date_naissance" type="date" />
-          <label htmlFor="antecedents">Antécédents médicaux <span className="champ-aide">(facultatif)</span></label>
-          <textarea id="antecedents" name="antecedents" maxLength={2000} />
-          <label htmlFor="traitements">Traitements habituels <span className="champ-aide">(facultatif)</span></label>
-          <textarea id="traitements" name="traitements" maxLength={2000} />
+          <div className="deux-large">
+            <div>
+              <label htmlFor="antecedents">Antécédents médicaux <span className="champ-aide">(facultatif)</span></label>
+              <textarea id="antecedents" name="antecedents" maxLength={2000} />
+            </div>
+            <div>
+              <label htmlFor="traitements">Traitements habituels <span className="champ-aide">(facultatif)</span></label>
+              <textarea id="traitements" name="traitements" maxLength={2000} />
+            </div>
+          </div>
 
           <label className="case" htmlFor="consentement">
             <input id="consentement" name="consentement" type="checkbox" required />

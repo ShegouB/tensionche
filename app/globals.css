@@ -1130,3 +1130,67 @@ input:not([type]) { width: 100%; min-height: 52px; padding: 12px 16px; font: inh
   .auth-b-inscription { justify-content: flex-start; padding-top: 130px; }
 }
 @media (min-width: 900px) and (prefers-reduced-motion: reduce) { .auth-b::before, .auth-b::after { animation: none; } }
+
+/* Grands écrans peu hauts (portables, fenêtres réduites) : tout doit tenir sans défiler */
+@media (min-width: 900px) and (max-height: 820px) {
+  .auth-b { padding: 84px 24px 24px; }
+  .auth-haut { top: 24px; }
+  .auth-texte { margin-bottom: 20px; }
+  .auth-slogan, .auth-texte h1 { font-size: 2.1rem; margin-bottom: 6px; }
+  .auth-texte > p:not(.auth-slogan) { font-size: 1rem; }
+  .auth-feuille { padding: 26px 36px; border-radius: 28px; }
+  .auth-contenu > h1 { font-size: 1.4rem; margin-bottom: 8px; }
+  .auth-feuille label { margin: 10px 0 5px; }
+  .auth-feuille input, .auth-feuille select { min-height: 46px; padding-top: 8px; padding-bottom: 8px; }
+  .auth-feuille textarea { min-height: 84px; }
+  .auth-feuille .btn { min-height: 48px; }
+  .auth-feuille .etapes-barre { margin: 0 0 4px; }
+  .auth-feuille .etapes-nav { margin-top: 14px; }
+  .auth-feuille .case { margin-top: 12px; padding: 10px 14px; }
+  .auth-feuille .lien-bas { margin-top: 12px; }
+  .auth-feuille .lien-bas-discret { margin-top: 4px; }
+  .auth-feuille .titre-section { margin: 12px 0 6px; }
+  .auth-feuille .choix { padding: 10px 14px; }
+  .auth-b-inscription { padding-top: 84px; }
+}
+@media (min-width: 900px) and (max-height: 760px) {
+  .auth-b, .auth-b-inscription { padding: 64px 24px 12px; }
+  .auth-haut { top: 14px; left: 40px; }
+  .auth-texte { margin-bottom: 12px; }
+  .auth-slogan, .auth-texte h1 { font-size: 1.7rem; }
+  .auth-texte > p:not(.auth-slogan) { display: none; }
+  .auth-feuille { padding: 18px 32px; }
+  .auth-contenu > h1 { font-size: 1.25rem; margin-bottom: 4px; }
+  .auth-feuille label { margin: 8px 0 4px; font-size: .85rem; }
+  .auth-feuille input, .auth-feuille select { min-height: 42px; }
+  .auth-feuille textarea { min-height: 64px; }
+  .auth-feuille .btn { min-height: 44px; }
+  .auth-feuille .btn-grand { margin-top: 14px !important; }
+  .auth-feuille .lien-bas { margin-top: 8px; font-size: .88rem; }
+  .auth-feuille .etapes-barre li { padding-top: 6px; }
+}
+
+@media (min-width: 900px) and (max-height: 760px) {
+  .auth-b, .auth-b-inscription { padding-top: 56px; }
+  .auth-haut { top: 10px; }
+  .auth-texte { margin-bottom: 8px; }
+  .auth-slogan, .auth-texte h1 { font-size: 1.45rem; margin-bottom: 0; }
+  .auth-feuille { padding: 14px 32px; }
+  .auth-feuille textarea { min-height: 52px; }
+  .auth-feuille .case { margin-top: 8px; padding: 6px 12px; font-size: .85rem; }
+  .auth-feuille .btn-grand { margin-top: 10px !important; }
+  .auth-feuille .etapes-nav { margin-top: 6px; }
+  .auth-feuille .etapes-nav .btn-contour { min-height: 34px; border: 0; background: none; text-decoration: underline; }
+}
+
+@media (min-width: 900px) {
+  .auth-b-inscription { padding-top: 96px; }
+  .auth-feuille textarea { min-height: 72px; }
+  .auth-feuille .etapes-nav .btn-contour { min-height: 38px; border: 0; background: none; text-decoration: underline; }
+}
+@media (min-width: 900px) and (max-height: 760px) { .auth-b-inscription { padding-top: 56px; } }
+@media (min-width: 900px) and (max-height: 760px) {
+  .auth-b:not(.auth-b-inscription) .auth-texte { margin-bottom: 22px; }
+  .auth-b:not(.auth-b-inscription) .auth-feuille { padding: 22px 32px; }
+  .auth-b:not(.auth-b-inscription) .auth-feuille label { margin-top: 12px; }
+}
