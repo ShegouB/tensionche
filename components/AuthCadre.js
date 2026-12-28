@@ -8,7 +8,8 @@ import Icone from "./Icone.js";
 export default function AuthCadre({ mode = "connexion", titre = "", sousTitre = "", children }) {
   const inscription = mode === "inscription";
   return (
-    <div className="auth-b">
+    <div className={`auth-b${inscription ? " auth-b-inscription" : ""}`}>
+      <svg className="auth-onde" viewBox="0 0 1440 260" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M0 130 H360 L400 130 L430 60 L470 210 L510 130 H700 L740 130 L770 20 L820 240 L860 130 H1100 L1140 130 L1170 80 L1200 180 L1230 130 H1440" /></svg>
       <header className="auth-tete">
         <div className="auth-haut">
           <Marque clair />
@@ -24,7 +25,7 @@ export default function AuthCadre({ mode = "connexion", titre = "", sousTitre = 
             </>
           ) : (
             <>
-              <p className="auth-slogan">Votre tension,<br />suivie avec<br />votre médecin.</p>
+              <p className="auth-slogan">Votre tension,<br />{" "}suivie avec<br />{" "}votre médecin.</p>
               <svg className="auth-pouls" viewBox="0 0 334 40" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M0 22 H120 L136 4 L156 36 L172 22 H334" /></svg>
               <ul className="auth-points">
                 <li><Icone n="check" size={20} /> Saisie rapide, matin et soir</li>

@@ -37,15 +37,26 @@ export default async function InscriptionPatient({ searchParams }) {
             </div>
           </div>
 
-          <label htmlFor="identifiant">Identifiant de connexion <span className="champ-aide">(à choisir vous-même, sans espace)</span></label>
-          <input id="identifiant" name="identifiant" type="text" autoCapitalize="none" autoComplete="username" required pattern="[A-Za-z0-9._-]{3,30}" />
-          <label htmlFor="email">Adresse e-mail <span className="champ-aide">(facultative, pour recevoir vos rappels)</span></label>
-          <input id="email" name="email" type="email" autoComplete="email" inputMode="email" maxLength={120} />
-
-          <label htmlFor="mdp">Mot de passe <span className="champ-aide">(8 caractères minimum)</span></label>
-          <input id="mdp" name="mdp" type="password" autoComplete="new-password" required minLength={8} />
-          <label htmlFor="mdp2">Confirmer le mot de passe</label>
-          <input id="mdp2" name="mdp2" type="password" autoComplete="new-password" required minLength={8} />
+          <div className="deux-large">
+            <div>
+              <label htmlFor="identifiant">Identifiant <span className="champ-aide">(sans espace)</span></label>
+              <input id="identifiant" name="identifiant" type="text" autoCapitalize="none" autoComplete="username" required pattern="[A-Za-z0-9._-]{3,30}" />
+            </div>
+            <div>
+              <label htmlFor="email">Adresse e-mail <span className="champ-aide">(facultative, pour vos rappels)</span></label>
+              <input id="email" name="email" type="email" autoComplete="email" inputMode="email" maxLength={120} />
+            </div>
+          </div>
+          <div className="deux-large">
+            <div>
+              <label htmlFor="mdp">Mot de passe <span className="champ-aide">(8 caractères minimum)</span></label>
+              <input id="mdp" name="mdp" type="password" autoComplete="new-password" required minLength={8} />
+            </div>
+            <div>
+              <label htmlFor="mdp2">Confirmer le mot de passe</label>
+              <input id="mdp2" name="mdp2" type="password" autoComplete="new-password" required minLength={8} />
+            </div>
+          </div>
 
           </div>
           <div>
