@@ -4,8 +4,6 @@ import { redirect } from "next/navigation";
 import { query } from "@/lib/db.js";
 import { dateRelative } from "@/lib/dates.js";
 import Icone from "@/components/Icone.js";
-import ActiverNotifications from "@/components/ActiverNotifications.js";
-import { pushConfigure } from "@/lib/notifier.js";
 import Messages from "@/components/Messages.js";
 
 export const metadata = { title: "Notifications" };
@@ -25,12 +23,6 @@ export default async function Notifications({ searchParams }) {
     <>
       <div className="entete-page"><div className="texte"><h1>Notifications</h1></div></div>
       <Messages searchParams={searchParams} />
-      {pushConfigure() && (
-        <section className="carte">
-          <h2 style={{ marginBottom: 8 }}>Sur cet appareil</h2>
-          <ActiverNotifications clePublique={process.env.VAPID_PUBLIC_KEY} />
-        </section>
-      )}
       {liste.length === 0 ? (
         <p className="carte vide">Aucune notification pour le moment.</p>
       ) : (

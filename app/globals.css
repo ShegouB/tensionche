@@ -1039,3 +1039,11 @@ input:not([type]) { width: 100%; min-height: 52px; padding: 12px 16px; font: inh
 .chip-serie { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: .88rem; padding: 6px 12px; border-radius: 999px; }
 .chip-serie-ok { background: #d9f3ee; color: #08695c; }
 .chip-serie-rate { background: #fee2e2; color: #b91c1c; }
+
+/* Invitation à autoriser les notifications (demande système au toucher) */
+.bandeau-notif { position: fixed; z-index: 30; left: 12px; right: 12px; bottom: calc(86px + env(safe-area-inset-bottom)); background: #fff; border: 1px solid var(--bord); border-radius: 20px; box-shadow: 0 12px 36px rgba(11,37,69,.18); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; animation: monte .25s ease-out; max-width: 520px; margin: 0 auto; }
+.bandeau-notif .texte { display: flex; flex-direction: column; gap: 4px; }
+.bandeau-notif .texte span { font-size: .88rem; color: var(--doux); line-height: 1.4; }
+.bandeau-notif .actions { display: flex; gap: 10px; align-items: center; }
+.btn-lien { background: none; border: 0; color: var(--bleu); font-weight: 800; padding: 10px 8px; cursor: pointer; }
+@media (min-width: 900px) { .bandeau-notif { left: auto; right: 24px; bottom: 24px; margin: 0; width: 420px; } }
