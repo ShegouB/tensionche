@@ -5,6 +5,7 @@ import { initiales } from "@/lib/dates.js";
 import Messages from "@/components/Messages.js";
 import { query } from "@/lib/db.js";
 import Etapes from "@/components/Etapes.js";
+import AuthCadre from "@/components/AuthCadre.js";
 import { inscrirePatient } from "../actions.js";
 
 export const metadata = { title: "Créer un compte patient" };
@@ -15,10 +16,7 @@ export default async function InscriptionPatient({ searchParams }) {
   const medecins = r.rows;
 
   return (
-    <section className="page-form">
-      <Link href="/" className="btn-retour" aria-label="Retour"><Icone n="back" size={20} /></Link>
-      <h1>Créer mon compte</h1>
-      <p className="doux">Patient · quelques informations suffisent.</p>
+    <AuthCadre mode="inscription" titre="Créer mon compte" sousTitre="Patient · quelques informations suffisent.">
       <Messages searchParams={searchParams} />
       {medecins.length === 0 ? (
         <div className="alerte alerte-info">
@@ -85,6 +83,6 @@ export default async function InscriptionPatient({ searchParams }) {
         </form>
       )}
       <p className="lien-bas">Déjà inscrit ? <Link href="/login">Se connecter</Link></p>
-    </section>
+    </AuthCadre>
   );
 }

@@ -2,16 +2,14 @@ import Link from "next/link";
 import BoutonEnvoi from "@/components/BoutonEnvoi.js";
 import Icone from "@/components/Icone.js";
 import Messages from "@/components/Messages.js";
+import AuthCadre from "@/components/AuthCadre.js";
 import { inscrireMedecin } from "../../actions.js";
 
 export const metadata = { title: "Créer un compte médecin" };
 
 export default function InscriptionMedecin({ searchParams }) {
   return (
-    <section className="page-form">
-      <Link href="/" className="btn-retour" aria-label="Retour"><Icone n="back" size={20} /></Link>
-      <h1>Créer mon compte</h1>
-      <p className="doux">Médecin · un code d'invitation est nécessaire.</p>
+    <AuthCadre mode="inscription" titre="Créer mon compte" sousTitre="Médecin · un code d'invitation est nécessaire.">
       <Messages searchParams={searchParams} />
       <form action={inscrireMedecin}>
         <div className="deux">
@@ -34,7 +32,7 @@ export default function InscriptionMedecin({ searchParams }) {
         <input id="code" name="code" type="password" autoComplete="off" required />
         <BoutonEnvoi attente="Création du compte…" style={{ marginTop: 20 }}>Créer mon compte</BoutonEnvoi>
       </form>
-      <p className="lien-bas">Déjà inscrit ? <Link href="/login?role=medecin">Se connecter</Link></p>
-    </section>
+      <p className="lien-bas">Déjà inscrit ? <Link href="/login">Se connecter</Link></p>
+    </AuthCadre>
   );
 }

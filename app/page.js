@@ -304,7 +304,7 @@ export default async function Accueil() {
                 <a href="#comment">Comment ça marche</a><a href="#application">L'application</a><a href="#medecins">Pour les médecins</a><a href="#projet">Le projet</a><a href="#confidentialite">Confidentialité</a>
               </nav>
               <nav aria-label="Accès">
-                <Link href="/verifier">Vérifier ma tension</Link><Link href="/login">Se connecter</Link><Link href="/register">Créer un compte patient</Link><Link href="/login?role=medecin">Espace professionnel</Link>
+                <Link href="/verifier">Vérifier ma tension</Link><Link href="/login">Se connecter</Link><Link href="/register">Créer un compte patient</Link><Link href="/login">Espace professionnel</Link>
               </nav>
             </div>
             <p className="s-avert">TensionTché aide au suivi mais ne remplace pas un avis médical. En cas de symptômes ou de malaise, contactez immédiatement un médecin ou les urgences.</p>
@@ -333,7 +333,7 @@ export default async function Accueil() {
           <p>Mesurez, regardez votre courbe et recevez les conseils de votre médecin.</p>
           <Link href="/register" className="btn btn-blanc btn-grand btn-bloc">Créer mon compte</Link>
           <Link href="/login" className="btn btn-fantome btn-grand btn-bloc">J'ai déjà un compte</Link>
-          <div className="petit"><Link href="/login?role=medecin">Je suis médecin · Espace professionnel</Link></div>
+          <div className="petit"><Link href="/login">Je suis médecin · Espace professionnel</Link></div>
         </div>
       </div>
     </>
