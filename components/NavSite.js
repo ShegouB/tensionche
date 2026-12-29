@@ -40,6 +40,7 @@ export default function NavSite() {
           {LIENS.map(([id, label]) => (
             <a key={id} href={`#${id}`} className={actif === id ? "on" : ""}>{label}</a>
           ))}
+          <Link href="/verifier" className="nav-verif"><i aria-hidden="true" />Vérifier ma tension</Link>
         </nav>
         <div className="btns">
           <Link href="/login" className="btn btn-contour btn-petit">Se connecter</Link>

@@ -7,6 +7,7 @@ import NavSite from "@/components/NavSite.js";
 import TelVivant from "@/components/TelVivant.js";
 import ListeTri from "@/components/ListeTri.js";
 import Verificateur from "@/components/Verificateur.js";
+import AccueilMobile from "@/components/AccueilMobile.js";
 import Reveal from "@/components/Reveal.js";
 import { IlluMesure, IlluComprendre, IlluMedecin, EcgFond } from "@/components/Illus.js";
 
@@ -57,13 +58,26 @@ export default async function Accueil() {
                 </p>
                 <div className="btns anim" style={{ "--d": "280ms" }}>
                   <Link href="/register" className="btn btn-blanc btn-grand">Créer mon compte patient <Icone n="arrow" size={20} /></Link>
-                  <Link href="/register/medecin" className="s-lien-clair">Je suis médecin <Icone n="arrow" size={18} /></Link>
+                  <Link href="/verifier" className="btn btn-fantome btn-grand">Vérifier ma tension</Link>
                 </div>
+                <p className="hero-note anim" style={{ "--d": "360ms" }}>
+                  <Icone n="check" size={16} w={3} /> Sans compte, en 10 secondes, même hors connexion.
+                  <Link href="/register/medecin" className="s-lien-clair">Je suis médecin <Icone n="arrow" size={16} /></Link>
+                </p>
               </div>
               <TelVivant />
             </div>
           </div>
         </header>
+
+        <section className="s-atouts" aria-label="Points clés">
+          <div className="site-conteneur s-atouts-ligne">
+            <div><span><Icone n="shield" size={20} /></span>Recommandations ESC 2024</div>
+            <div><span><Icone n="gauge" size={20} /></span>Vérification même hors ligne</div>
+            <div><span><Icone n="phone" size={20} /></span>Installable sur téléphone</div>
+            <div><span><Icone n="heart" size={20} /></span>Suivi par votre médecin</div>
+          </div>
+        </section>
 
         {/* 2. Crédibilité */}
         <section className="s-credit" aria-label="Cadre du projet">
@@ -135,16 +149,17 @@ export default async function Accueil() {
         </section>
 
         {/* 5. Simulateur */}
-        <section className="s-bleu" id="essai">
+        <section className="s-bleu s-essai" id="essai">
           <div className="site-conteneur moitie">
             <div data-reveal className="rev">
-              <div className="sur-titre" style={{ color: "#9fd0fb" }}>Essayez par vous-même</div>
-              <h2>Que dirait l'application pour votre mesure ?</h2>
+              <span className="s-pastille">Sans compte · Sans connexion</span>
+              <h2>Un doute sur votre tension ? Vérifiez-la en 10 secondes.</h2>
               <p style={{ marginTop: 14 }}>
-                Entrez une tension, indiquez où vous l'avez mesurée et obtenez tout de suite votre résultat et la conduite à tenir, selon les recommandations ESC 2024. Sans compte, même sans connexion.
+                Entrez une tension, indiquez où vous l'avez mesurée : vous obtenez tout de suite votre résultat et la conduite à tenir, selon les recommandations ESC 2024.
               </p>
+              <Link href="/verifier" className="btn btn-blanc btn-grand" style={{ marginTop: 22 }}>Ouvrir la page complète <Icone n="arrow" size={20} /></Link>
             </div>
-            <div data-reveal className="rev" style={{ "--i": 1 }}><div className="carte" style={{ color: "var(--nuit)" }}><Verificateur compact /></div></div>
+            <div data-reveal className="rev" style={{ "--i": 1 }}><div className="verre"><Verificateur compact /></div></div>
           </div>
         </section>
 
@@ -320,22 +335,7 @@ export default async function Accueil() {
       </div>
 
       {/* Version application (mobile et application installée) */}
-      <div className="vue-app">
-        <div className="bienvenue">
-          <Marque clair />
-          <div className="centre">
-            <div className="rond" aria-hidden="true">
-              <div className="interieur"><small>Ma tension</small><b>128/82</b><span className="badge badge-vert">Dans la cible</span></div>
-              <span className="croix"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" /></svg></span>
-            </div>
-          </div>
-          <h1>Ma tension, suivie de près avec mon médecin.</h1>
-          <p>Mesurez, regardez votre courbe et recevez les conseils de votre médecin.</p>
-          <Link href="/register" className="btn btn-blanc btn-grand btn-bloc">Créer mon compte</Link>
-          <Link href="/login" className="btn btn-fantome btn-grand btn-bloc">J'ai déjà un compte</Link>
-          <div className="petit"><Link href="/login">Je suis médecin · Espace professionnel</Link></div>
-        </div>
-      </div>
+      <div className="vue-app"><AccueilMobile /></div>
     </>
   );
 }

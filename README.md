@@ -144,7 +144,7 @@ Seuils **par défaut**, modifiables par le médecin pour chaque patient. À vali
 
 ### Module « Vérifier ma tension » (dépistage, ESC 2024)
 
-Page publique `/verifier`, sans compte. Le calcul se fait dans le navigateur, la page reste utilisable hors ligne après une première visite. La **catégorie la plus grave** s'applique si la systolique et la diastolique n'ont pas la même.
+Page publique `/verifier`, sans compte, au même style « aurore et verre » que la connexion (formulaire à gauche et résultat à droite sur grand écran). Elle est accessible depuis le menu du site (bouton « Vérifier ma tension »), le premier écran du site, la section « Essayer » et, sur téléphone, la barre en bas de l'accueil. Le calcul se fait dans le navigateur, la page reste utilisable hors ligne après une première visite. La **catégorie la plus grave** s'applique si la systolique et la diastolique n'ont pas la même.
 
 | Catégorie | Au cabinet | À domicile | Message |
 |---|---|---|---|
@@ -316,6 +316,7 @@ app/api/rappels/    point d'entrée du planificateur
 components/          interface : courbes SVG, onglets, simulateur, PWA…
 lib/                 base de données, authentification, règles d'alerte, statuts,
                      rappels, messagerie (Twilio), notifications
+components/AccueilMobile.js   accueil téléphone : 3 diapos qui défilent sur une photo floutée
 public/              manifeste PWA, service worker, icônes, page hors ligne
 scripts/             init-db.js (tables), seed.js (démonstration), vapid.js (clés push)
 tests/               test de bout en bout (Python)
