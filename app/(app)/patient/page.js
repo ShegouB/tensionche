@@ -83,7 +83,7 @@ export default async function AccueilPatient({ searchParams }) {
 
       {retour && (
         <div className={`alerte retour retour-${searchParams.r}`} role="status">
-          <span className={`retour-ico ico-${searchParams.r}`}><Icone n={searchParams.r === "vert" ? "check" : "warn"} size={24} w={2.8} /></span>
+          <span className={`retour-ico ico-${searchParams.r}`}><Icone n={searchParams.r === "vert" ? "check" : "cardio"} size={24} w={2.4} /></span>
           <div><strong>{retour.titre}</strong>{retour.texte}</div>
           <Vibre motif={searchParams.r === "rouge" ? [90, 60, 90] : [40]} />
         </div>

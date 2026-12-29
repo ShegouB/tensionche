@@ -77,7 +77,7 @@ export default function Verificateur({ compact = false }) {
 
   return (
     <div className={`verif${compact ? " verif-compact" : ""}`}>
-      {horsLigne && <p className="astuce" role="status"><Icone n="warn" size={20} /> Vous êtes hors ligne : le résultat s'affiche quand même.</p>}
+      {horsLigne && <p className="astuce" role="status"><Icone n="pulse" size={20} /> Vous êtes hors ligne : le résultat s'affiche quand même.</p>}
       <form onSubmit={valider} noValidate>
         <div className="simu-champs">
           <div>
@@ -127,7 +127,7 @@ export default function Verificateur({ compact = false }) {
       <div className="simu-resultat" aria-live="polite">
         {res && (
           <div className={`simu-carte retour-${res.couleur}`} key={`${res.code}-${res.systole}-${res.diastole}`}>
-            <span className={`simu-ico ico-${res.couleur}`}><Icone n={res.couleur === "vert" ? "check" : "warn"} size={22} w={2.6} /></span>
+            <span className={`simu-ico ico-${res.couleur}`}><Icone n={res.couleur === "vert" ? "check" : "cardio"} size={22} w={2.4} /></span>
             <div>
               <b>{res.titre} · {res.systole}/{res.diastole} mmHg</b>
               <span>{res.message}</span>

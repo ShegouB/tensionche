@@ -23,7 +23,7 @@ function CarteRappel() {
 function CarteResultat() {
   return (
     <div className="am-carte">
-      <div className="am-ligne"><span className="am-puce am-jaune"><Icone n="warn" size={20} w={2.4} /></span><div><small>138/88 · à domicile</small><b>Tension élevée</b></div></div>
+      <div className="am-ligne"><span className="am-puce am-jaune"><Icone n="cardio" size={21} w={2.2} /></span><div><small>138/88 · à domicile</small><b>Tension élevée</b></div></div>
       <div className="am-echelle"><i style={{ flex: 3, background: "#34d399" }} /><i style={{ flex: 2, background: "#fbbf24" }} /><i style={{ flex: 2, background: "#fb923c" }} /><i style={{ flex: 2, background: "#ef4444" }} /></div>
       <p>Mesurez 2 fois le matin et 2 fois le soir pendant 3 jours.</p>
     </div>

@@ -976,8 +976,8 @@ input:not([type]) { width: 100%; min-height: 52px; padding: 12px 16px; font: inh
 @media (min-width: 560px) { .verif-actions { grid-template-columns: 1fr 1fr; } }
 .verif-actions .btn { text-align: center; }
 .verif-info { margin: 10px 0 0; font-weight: 700; color: var(--bleu-f, #0a3d7a); }
-.verif .simu-carte b, .verif .simu-carte span { display: block; }
-.verif .simu-carte span + span { margin-top: 4px; }
+.verif .simu-carte b, .verif .simu-carte span:not(.simu-ico) { display: block; }
+.verif .simu-carte span:not(.simu-ico) + span { margin-top: 4px; }
 .retour-urgence { background: #7f1d1d; border-color: #7f1d1d; color: #fff; }
 .ico-urgence { background: #450a0a; }
 .btn-appel { display: inline-block; margin-top: 10px; background: #fff; color: #7f1d1d; font-weight: 800; border-radius: 12px; padding: 10px 16px; text-decoration: none; }
@@ -1339,3 +1339,35 @@ input:not([type]) { width: 100%; min-height: 52px; padding: 12px 16px; font: inh
   .vp-nav .marque-nom { display: none; }
   .vp-hors { font-size: .78rem; padding: 6px 12px; }
 }
+
+/* pastilles de résultat : cercle teinté, icône médicale centrée (plus de triangle d'alerte rouge) */
+.simu-ico, .retour-ico { display: flex; align-items: center; justify-content: center; line-height: 0; }
+.simu-ico.ico-vert, .retour-ico.ico-vert { background: #dcfce7; color: #15803d; }
+.simu-ico.ico-orange, .retour-ico.ico-orange { background: #fef3c7; color: #b45309; }
+.simu-ico.ico-rouge, .retour-ico.ico-rouge { background: #fee2e2; color: #b91c1c; }
+.simu-ico.ico-urgence, .retour-ico.ico-urgence { background: rgba(255,255,255,.2); color: #fff; }
+.simu-ico svg, .retour-ico svg { display: block; }
+.am-jaune { background: #fef3c7; color: #b45309; border-radius: 50%; }
+
+/* verre plus doux : moins de contraste, moins de masse */
+.verre { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); border-radius: 26px; padding: 24px; box-shadow: 0 18px 44px rgba(3,20,50,.22); }
+.verre label { font-weight: 600; }
+.verre input[type=number] { min-height: 56px; font-size: 1.45rem; font-weight: 700; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.22); border-radius: 16px; padding: 0 16px; }
+.verre input[type=number]::placeholder { color: rgba(255,255,255,.38); }
+.verre input[type=number]:focus { outline: 2px solid rgba(127,231,212,.45); border-color: rgba(255,255,255,.7); }
+.verre .choix { border: 1px solid rgba(255,255,255,.24); border-radius: 16px; padding: 12px 14px; font-size: .95rem; }
+.verre .choix .choix-nom { font-weight: 600; }
+.verre .choix .coche { border-color: rgba(255,255,255,.45); }
+.verre .choix:has(input:checked) { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.65); color: #fff; }
+.verre .choix:has(input:checked) .coche { background: #7fe7d4; border-color: #7fe7d4; color: #06224a; }
+.verre .interrupteur { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.2); border-radius: 16px; padding: 12px 14px; font-weight: 600; }
+.verre .btn { min-height: 50px; }
+.verre .btn-plein { background: rgba(255,255,255,.94); color: var(--bleu-f); font-weight: 700; }
+.verre .btn-contour { background: transparent; border-color: rgba(255,255,255,.35); font-weight: 600; }
+.verre .simu-carte { background: rgba(255,255,255,.93); border: 0; border-left: 5px solid #94a3b8; color: var(--nuit); box-shadow: 0 8px 22px rgba(3,20,50,.16); }
+.verre .simu-carte.retour-vert { border-left-color: #22c55e; }
+.verre .simu-carte.retour-orange { border-left-color: #f59e0b; }
+.verre .simu-carte.retour-rouge { border-left-color: #ef4444; }
+.verre .simu-carte.retour-urgence { background: #7f1d1d; border-left-color: #fecaca; color: #fff; }
+.vp-aurore { background: radial-gradient(900px 520px at 14% 0%, rgba(43,140,240,.5), transparent 60%), radial-gradient(700px 500px at 96% 100%, rgba(20,184,166,.4), transparent 55%), linear-gradient(165deg, #07295a 0%, #0a4a94 62%, #0a3f86 100%); }
+.vp-verre .verif > .simu-resultat:empty { border-color: rgba(255,255,255,.28); }

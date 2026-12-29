@@ -51,7 +51,7 @@ export default function Simulateur() {
       <div className="simu-resultat" aria-live="polite">
         {niveau ? (
           <div className={`simu-carte retour-${niveau}`} key={niveau}>
-            <span className={`simu-ico ico-${niveau}`}><Icone n={niveau === "vert" ? "check" : "warn"} size={22} w={2.6} /></span>
+            <span className={`simu-ico ico-${niveau}`}><Icone n={niveau === "vert" ? "check" : "cardio"} size={22} w={2.4} /></span>
             <div><b>{TEXTES[niveau][0]}</b><span>{TEXTES[niveau][1]}</span></div>
           </div>
         ) : (

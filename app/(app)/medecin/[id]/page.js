@@ -76,7 +76,7 @@ export default async function DossierPatient({ params, searchParams }) {
       <Messages searchParams={searchParams} />
 
       <div className={`alerte-dossier ${statut.code}`}>
-        <span className="ico"><Icone n={statut.code === "vert" ? "check" : "warn"} size={22} /></span>
+        <span className="ico"><Icone n={statut.code === "vert" ? "check" : "cardio"} size={22} /></span>
         <div>
           <b>{statut.code === "rouge" ? "Mesure très élevée ou symptômes" : LIBELLE_STATUT[statut.code]}</b>
           {dernierMsg}

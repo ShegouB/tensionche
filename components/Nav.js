@@ -13,7 +13,7 @@ const PATIENT = [
 ];
 const MEDECIN = [
   { href: "/medecin", label: "Patients", icone: "ppl" },
-  { href: "/medecin/alertes", label: "Alertes", icone: "warn", badge: "alertes" },
+  { href: "/medecin/alertes", label: "Alertes", icone: "cardio", badge: "alertes" },
   { href: "/medecin/conseils", label: "Conseils", icone: "msg" },
   { href: "/medecin/profil", label: "Profil", icone: "user" },
 ];
