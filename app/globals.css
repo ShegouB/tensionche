@@ -1496,7 +1496,10 @@ input:not([type]) { width: 100%; min-height: 52px; padding: 12px 16px; font: inh
 .menu-lateral .nav-item.on { font-weight: 800; }
 .lateral .pastille { top: -7px; right: -13px; }
 @media (min-width: 900px) {
-  .dossier-cols { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 18px; align-items: start; }
-  .dossier-cols > .dc-hist { grid-column: 1 / -1; }
+  /* colonnes à flux équilibré : pas de vide sous la colonne la plus courte */
+  .dossier-cols { display: block; column-count: 2; column-gap: 22px; }
+  .dossier-cols .pile { display: contents; }
+  .dossier-cols .pile > section { break-inside: avoid; margin-bottom: 18px; display: block; width: 100%; }
+  .dossier-cols > .dc-hist { column-span: all; margin-bottom: 0; }
 }
 .kpis[data-bande] { margin-bottom: 40px; }

@@ -131,25 +131,6 @@ export default async function DossierPatient({ params, searchParams }) {
             <Courbe mesures={[...mesures].reverse()} seuils={p} rouge marqueurs={changements} />
           </section>
 
-          <section className="carte dossier-info dc-dossier" data-t="resume">
-            <h2>Dossier</h2>
-            <p><b>Antécédents</b>{p.antecedents || "non renseignés"}</p>
-            <p><b>Traitements habituels</b>{p.traitements || "non renseignés"}</p>
-            {changements.length > 0 && (
-              <p><b>Changements de traitement</b>{[...changements].reverse().slice(0, 4).map((c) => `${dateIso(c.jour)} : ${c.description}`).join(" · ")}</p>
-            )}
-            <form action={changerTraitement} className="form-traitement">
-              <input type="hidden" name="patient_id" value={id} />
-              <label htmlFor="debut">Nouveau traitement ou changement</label>
-              <div className="deux">
-                <div><label htmlFor="debut" className="champ-aide">À partir du</label><input id="debut" name="debut" type="date" required max={new Date().toISOString().slice(0, 10)} /></div>
-                <div><label htmlFor="description" className="champ-aide">Traitement (molécules, doses)</label><input id="description" name="description" type="text" maxLength={500} required placeholder="Amlodipine 5 mg" /></div>
-              </div>
-              <BoutonEnvoi attente="Enregistrement…" className="btn btn-contour btn-bloc" style={{ marginTop: 10 }}>Enregistrer le changement</BoutonEnvoi>
-            </form>
-            <p><b>Poids et taille</b>{p.poids_kg && p.taille_cm ? `${Number(p.poids_kg)} kg · ${p.taille_cm} cm · IMC ${String(valImc).replace(".", ",")} (${categorieImc(valImc).toLowerCase()})` : "non renseignés par le patient"}</p>
-          </section>
-
         </div>
 
         <div className="pile">
@@ -187,6 +168,25 @@ export default async function DossierPatient({ params, searchParams }) {
               </div>
               <BoutonEnvoi attente="Enregistrement…" className="btn btn-contour btn-bloc" style={{ marginTop: 14 }}>Enregistrer les seuils</BoutonEnvoi>
             </form>
+          </section>
+
+          <section className="carte dossier-info dc-dossier" data-t="resume">
+            <h2>Dossier</h2>
+            <p><b>Antécédents</b>{p.antecedents || "non renseignés"}</p>
+            <p><b>Traitements habituels</b>{p.traitements || "non renseignés"}</p>
+            {changements.length > 0 && (
+              <p><b>Changements de traitement</b>{[...changements].reverse().slice(0, 4).map((c) => `${dateIso(c.jour)} : ${c.description}`).join(" · ")}</p>
+            )}
+            <form action={changerTraitement} className="form-traitement">
+              <input type="hidden" name="patient_id" value={id} />
+              <label htmlFor="debut">Nouveau traitement ou changement</label>
+              <div className="deux">
+                <div><label htmlFor="debut" className="champ-aide">À partir du</label><input id="debut" name="debut" type="date" required max={new Date().toISOString().slice(0, 10)} /></div>
+                <div><label htmlFor="description" className="champ-aide">Traitement (molécules, doses)</label><input id="description" name="description" type="text" maxLength={500} required placeholder="Amlodipine 5 mg" /></div>
+              </div>
+              <BoutonEnvoi attente="Enregistrement…" className="btn btn-contour btn-bloc" style={{ marginTop: 10 }}>Enregistrer le changement</BoutonEnvoi>
+            </form>
+            <p><b>Poids et taille</b>{p.poids_kg && p.taille_cm ? `${Number(p.poids_kg)} kg · ${p.taille_cm} cm · IMC ${String(valImc).replace(".", ",")} (${categorieImc(valImc).toLowerCase()})` : "non renseignés par le patient"}</p>
           </section>
 
           <section className="carte dc-bilans" data-t="bilans">
