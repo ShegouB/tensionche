@@ -89,6 +89,8 @@ export default async function AccueilPatient({ searchParams }) {
         </div>
       )}
 
+      <div className="acc-grille">
+        <div className="acc-col acc-g">
       <div className={`defi${fait ? " defi-fait" : ""}`}>
         <svg className="defi-ecg" viewBox="0 0 390 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70h90l14-34 22 66 18-48 12 16h60l14-30 22 58 16-44h122" /></svg>
         <small>
@@ -109,6 +111,16 @@ export default async function AccueilPatient({ searchParams }) {
         </Link>
       </div>
 
+      <section className="carte">
+        <div className="carte-tete">
+          <h2>Mon évolution</h2>
+          <Periode base="/patient" courante={p} />
+        </div>
+        <Courbe mesures={[...mesures].reverse()} seuils={patient} marqueurs={await listerChangements(user.id)} />
+      </section>
+
+        </div>
+        <div className="acc-col acc-d">
       <div className="grille-2">
         <section className="carte derniere">
           <div className="carte-tete">
@@ -138,14 +150,6 @@ export default async function AccueilPatient({ searchParams }) {
         </div>
       </div>
 
-      <section className="carte">
-        <div className="carte-tete">
-          <h2>Mon évolution</h2>
-          <Periode base="/patient" courante={p} />
-        </div>
-        <Courbe mesures={[...mesures].reverse()} seuils={patient} marqueurs={await listerChangements(user.id)} />
-      </section>
-
       {conseil && (
         <div className="conseil">
           <div className="tete">
@@ -158,7 +162,7 @@ export default async function AccueilPatient({ searchParams }) {
       )}
 
       {mesures.length > 0 && (
-        <>
+        <div className="acc-hist">
           <div className="carte-tete" style={{ marginBottom: 0 }}>
             <span className="sous-titre-page">Mon historique</span>
             <Link href="/patient/historique" className="lien-voir">Tout voir</Link>
@@ -174,8 +178,10 @@ export default async function AccueilPatient({ searchParams }) {
               </div>
             ))}
           </div>
-        </>
+        </div>
       )}
+        </div>
+      </div>
       <p className="avertissement">
         Cette application aide au suivi mais ne remplace pas un avis médical. En cas de symptômes ou de malaise, contactez immédiatement un médecin ou les urgences.
       </p>

@@ -38,10 +38,10 @@ export default async function CoqueApp({ children }) {
     <div className="coque">
       {pushConfigure() && <InviteNotifications clePublique={process.env.VAPID_PUBLIC_KEY} />}
       <aside className="lateral">
-        <Marque href={accueil} />
+        <Marque href={accueil} clair />
         <Nav role={user.role} badges={badges} variante="lateral" />
         {user.role === "patient" && (
-          <Link href="/patient/saisie" className="btn btn-plein">
+          <Link href="/patient/saisie" className="btn btn-blanc">
             <Icone n="plus" size={20} w={2.6} /> Saisir ma mesure
           </Link>
         )}
@@ -57,7 +57,7 @@ export default async function CoqueApp({ children }) {
       </aside>
       <div className="coque-contenu">
         <header className="barre-haut">
-          <Marque href={accueil} />
+          <Marque href={accueil} clair />
           <Link href="/notifications" className="cloche" aria-label={`Notifications${badges.notifs ? `, ${badges.notifs} non lues` : ""}`}>
             <Icone n="bell" size={24} />
             {badges.notifs > 0 && <span className="pastille">{badges.notifs > 9 ? "9+" : badges.notifs}</span>}

@@ -396,3 +396,7 @@ Projet réalisé dans le cadre du programme **MedIA**. Merci à **Bénin Excelle
 ## Avertissement médical
 
 TensionTché est un outil de **suivi et d'aide à la décision**. Il ne pose pas de diagnostic et ne remplace ni une consultation ni un avis médical. En cas de symptômes (maux de tête violents, vertiges, douleur dans la poitrine, vision trouble), contacter immédiatement les urgences. Le prototype de tensiomètre décrit dans le dossier est à usage pédagogique uniquement.
+
+## Écrans connectés (design « Aurore »)
+
+L'application connectée reprend le style du site public : en-tête en dégradé aurore, cartes blanches sur fond bleu très clair, menu latéral bleu sur ordinateur, barre du bas flottante sur téléphone. Les styles sont à la fin de `app/globals.css` (section « direction Aurore »). L'accueil patient et l'historique sont en deux colonnes sur ordinateur (classes `acc-grille`, `acc-col`). L'historique affiche aussi le dernier conseil du médecin.

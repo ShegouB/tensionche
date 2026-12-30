@@ -1416,3 +1416,71 @@ input:not([type]) { width: 100%; min-height: 52px; padding: 12px 16px; font: inh
 .vp-verre .choix { padding: 12px 8px; min-width: 0; }
 .vp-verre .choix .choix-nom { flex: 1; min-width: 0; white-space: normal; text-align: center; }
 .jauge-noms span { font-size: .58rem; letter-spacing: -.01em; min-width: 0; }
+
+/* ---------- application connectée : direction Aurore ---------- */
+.coque { background: #edf4fb; }
+.coque-contenu { position: relative; }
+.coque-contenu::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 215px; z-index: 0; background: var(--aurore); pointer-events: none; }
+.coque-contenu:has(.defi)::before { height: 370px; }
+.barre-haut, .app-main { position: relative; z-index: 1; }
+.app-main { padding-top: 14px; }
+/* en-têtes sur l'aurore */
+.entete-page h1, .profil-tete h1 { color: #fff; }
+.entete-page .sous, .profil-tete span:not(.av) { color: #cfe2f7; }
+.profil-tete span.av, .entete-page .av { background: #fff; color: var(--bleu); }
+.entete-page .btn-icone { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.32); color: #fff; backdrop-filter: blur(10px); }
+.app-main > .lien-voir:first-child { color: #dbeafe; }
+.entete-page .badge { box-shadow: 0 0 0 2px rgba(255,255,255,.35); }
+.entete-page .periode { background: rgba(255,255,255,.18); }
+.entete-page .periode a { color: #dbeafe; }
+.entete-page .periode a.on { background: #fff; color: var(--nuit); }
+/* cartes : ombre douce */
+.coque .carte, .coque .chiffre, .coque .liste { box-shadow: 0 12px 30px rgba(10, 60, 120, .09); border-color: #dbe7f3; }
+.coque .carte { border-radius: 22px; }
+/* défi du jour en verre */
+.defi:not(.defi-fait) { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.36); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); box-shadow: 0 14px 40px rgba(6, 34, 74, .25); }
+.defi-fait { box-shadow: 0 14px 40px rgba(6, 34, 74, .2); border-color: transparent; }
+.defi:not(.defi-fait) .serie-jours span.ok { background: #99f0dd; color: #06224a; }
+/* mesure : chiffres plus grands */
+.coque .stepper { border-width: 1.5px; border-color: #dbe7f3; box-shadow: 0 12px 30px rgba(10, 60, 120, .08); }
+.coque .stepper-actif { border-color: var(--bleu); box-shadow: 0 0 0 3px rgba(10,92,184,.12), 0 12px 30px rgba(10, 60, 120, .08); }
+.coque .astuce { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3); color: #fff; backdrop-filter: blur(14px); }
+/* colonnes de l'accueil et de l'historique */
+.acc-grille { display: flex; flex-direction: column; gap: 16px; }
+.acc-col { display: contents; }
+.acc-g > .defi, .acc-g > section:first-of-type { order: 0; }
+.acc-d > .grille-2 { order: 1; }
+.acc-g > section.carte { order: 2; }
+.acc-d > .conseil { order: 3; } .acc-d > .acc-hist { order: 4; }
+.his-grille .acc-g > .stats-2 { order: 0; } .his-grille .acc-g > section.carte { order: 1; }
+.his-grille .acc-d > * { order: 2; }
+.acc-hist { display: grid; gap: 12px; }
+.acc-d > .grille-2 { grid-template-columns: minmax(0, 1fr); }
+/* barre du bas flottante */
+@media (max-width: 899px) {
+  .barre-haut { background: transparent; backdrop-filter: none; position: relative; }
+  .barre-haut .cloche { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.3); color: #fff; backdrop-filter: blur(10px); }
+  .barre-haut .pastille { border-color: #0a4a94; }
+  .onglets { left: 14px; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); border-radius: 26px; padding: 8px 10px; box-shadow: 0 14px 34px rgba(6, 34, 74, .24); }
+  .fab-rond { border-color: #fff; }
+  .app-main { padding-bottom: 120px; }
+}
+/* PC : menu latéral bleu, deux colonnes */
+@media (min-width: 900px) {
+  .coque-contenu::before { height: 190px; }
+  .coque-contenu:has(.defi)::before { height: 190px; }
+  .lateral { background: linear-gradient(180deg, #06224a, #0a3f86); border-right: 0; }
+  .menu-lateral .nav-item { color: #d6e6f8; }
+  .menu-lateral .nav-item:hover { background: rgba(255,255,255,.08); }
+  .menu-lateral .nav-item.on, .menu-lateral .nav-item.on:hover { background: rgba(255,255,255,.14); color: #fff; }
+  .lateral .pastille { border-color: #0a3f86; }
+  .lateral-bas { background: rgba(255,255,255,.08); color: #fff; }
+  .lateral-bas button { color: #bcd4ee; }
+  .lateral-bas .av-bleu { background: #fff; color: var(--bleu); }
+  .app-main { max-width: 1180px; padding: 36px 44px 60px; }
+  .acc-grille { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px 22px; align-items: start; }
+  .acc-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .his-grille { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  .defi:not(.defi-fait) { background: linear-gradient(135deg, #0a5cb8, #0a3f86); backdrop-filter: none; }
+}
+.defi-fait .defi-ecg { opacity: .12; }

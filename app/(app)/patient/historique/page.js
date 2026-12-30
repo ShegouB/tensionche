@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireRole } from "@/lib/auth.js";
 import { query } from "@/lib/db.js";
 import { dateRelative } from "@/lib/dates.js";
@@ -20,6 +21,8 @@ export default async function Historique({ searchParams }) {
   const mesures = r.rows;
   const changements = await listerChangements(user.id);
   const seuils = (await query("SELECT seuil_sys_orange, seuil_dia_orange, seuil_sys_rouge, seuil_dia_rouge FROM patient WHERE utilisateur_id = $1", [user.id])).rows[0];
+  const dernierConseil = (await query(
+    `SELECT c.texte, c.cree_le, u.prenom, u.nom FROM conseil c JOIN utilisateur u ON u.id = c.medecin_id WHERE c.patient_id = $1 ORDER BY c.cree_le DESC LIMIT 1`, [user.id])).rows[0];
   const n = mesures.length;
   const moy = (k) => Math.round(mesures.reduce((s, m) => s + m[k], 0) / n);
   const cible = n ? Math.round((mesures.filter((m) => m.niveau === "vert").length / n) * 100) : 0;
@@ -30,6 +33,8 @@ export default async function Historique({ searchParams }) {
         <div className="texte"><h1>Mon historique</h1></div>
         <Periode base="/patient/historique" courante={p} />
       </div>
+      <div className="acc-grille his-grille">
+      <div className="acc-col acc-g">
       <div className="stats-2">
         <div className="chiffre"><span>Moyenne</span><b>{n ? `${moy("systole")}/${moy("diastole")}` : "—"}</b></div>
         <div className="chiffre"><span>Dans la cible</span><b style={{ color: "var(--vert)" }}>{n ? `${cible} %` : "—"}</b></div>
@@ -38,6 +43,15 @@ export default async function Historique({ searchParams }) {
         <section className="carte" style={{ marginBottom: 14 }}>
           <Courbe mesures={[...mesures].reverse()} seuils={seuils} marqueurs={changements} />
         </section>
+      )}
+      </div>
+      <div className="acc-col acc-d">
+      {dernierConseil && (
+        <div className="conseil">
+          <div className="tete"><b>Dr {dernierConseil.prenom} {dernierConseil.nom}</b></div>
+          <p>{dernierConseil.texte}</p>
+          <small>{dateRelative(dernierConseil.cree_le)} · <Link href="/patient/conseils" className="lien-voir">Voir tous les conseils</Link></small>
+        </div>
       )}
       {n === 0 ? (
         <p className="vide carte">Aucune mesure sur cette période.</p>
@@ -57,6 +71,8 @@ export default async function Historique({ searchParams }) {
           ))}
         </div>
       )}
+      </div>
+      </div>
     </>
   );
 }
