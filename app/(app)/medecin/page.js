@@ -48,11 +48,11 @@ export default async function EspaceMedecin({ searchParams }) {
         </section>
       ) : (
         <>
-          <div className="kpis">
-            <div className="kpi kpi-rouge"><b>{compte("rouge")}</b><span>en alerte</span></div>
-            <div className="kpi kpi-orange"><b>{compte("orange")}</b><span>à surveiller</span></div>
-            <div className="kpi kpi-relance"><b>{compte("relance")}</b><span>à relancer</span></div>
-            <div className="kpi kpi-vert"><b>{compte("vert")}</b><span>stables</span></div>
+          <div className="kpis" data-bande>
+            <div className={`kpi kpi-rouge${compte("rouge") === 0 ? " kpi-zero" : ""}`}><b>{compte("rouge")}</b><span>en alerte</span></div>
+            <div className={`kpi kpi-orange${compte("orange") === 0 ? " kpi-zero" : ""}`}><b>{compte("orange")}</b><span>à surveiller</span></div>
+            <div className={`kpi kpi-relance${compte("relance") === 0 ? " kpi-zero" : ""}`}><b>{compte("relance")}</b><span>à relancer</span></div>
+            <div className={`kpi kpi-vert${compte("vert") === 0 ? " kpi-zero" : ""}`}><b>{compte("vert")}</b><span>stables</span></div>
           </div>
 
           {tous.some((p) => p.statut.code === "attente") && (

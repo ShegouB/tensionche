@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Alertes() {
   const user = await requireRole("medecin");
-  const patients = (await listerPatients(user.id)).filter((p) => p.statut.code !== "vert");
+  const patients = (await listerPatients(user.id)).filter((p) => !["vert","arrete","attente"].includes(p.statut.code));
   return (
     <>
       <div className="entete-page"><div className="texte"><h1>Alertes</h1><div className="sous">Patients à traiter, du plus urgent au moins urgent</div></div></div>

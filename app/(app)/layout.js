@@ -4,6 +4,7 @@ import { query } from "@/lib/db.js";
 import { listerPatients, listerTousPatients } from "@/lib/medecin.js";
 import { initiales } from "@/lib/dates.js";
 import { deconnexion } from "@/app/actions.js";
+import BandeAurore from "@/components/BandeAurore.js";
 import Marque from "@/components/Marque.js";
 import Nav from "@/components/Nav.js";
 import Icone from "@/components/Icone.js";
@@ -56,6 +57,7 @@ export default async function CoqueApp({ children }) {
         </div>
       </aside>
       <div className="coque-contenu">
+        <BandeAurore />
         <header className="barre-haut">
           <Marque href={accueil} clair />
           <Link href="/notifications" className="cloche" aria-label={`Notifications${badges.notifs ? `, ${badges.notifs} non lues` : ""}`}>

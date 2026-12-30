@@ -91,7 +91,7 @@ export default async function AccueilPatient({ searchParams }) {
 
       <div className="acc-grille">
         <div className="acc-col acc-g">
-      <div className={`defi${fait ? " defi-fait" : ""}`}>
+      <div data-bande className={`defi${fait ? " defi-fait" : ""}`}>
         <svg className="defi-ecg" viewBox="0 0 390 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70h90l14-34 22 66 18-48 12 16h60l14-30 22 58 16-44h122" /></svg>
         <small>
           <Icone n={fait ? "check" : "clock"} size={16} w={2.6} />

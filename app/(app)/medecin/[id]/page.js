@@ -68,20 +68,19 @@ export default async function DossierPatient({ params, searchParams }) {
         <div className="texte">
           <h1>{p.prenom} {p.nom} <span className={`badge badge-${statut.code}`} style={{ verticalAlign: "middle" }}>{LIBELLE_STATUT[statut.code]}</span></h1>
           <div className="sous">
-            {p.naissance ? `Né(e) le ${dateIso(p.naissance)}` : "Date de naissance non renseignée"}
-            {p.antecedents ? ` · ${p.antecedents.split("\n")[0].slice(0, 60)}` : ""}
+            {[p.naissance ? `Né(e) le ${dateIso(p.naissance)}` : null, p.antecedents ? p.antecedents.split("\n")[0].slice(0, 60) : null, etat === "actif" ? `Suivi depuis le ${dateLongue(new Date(p.suivi_debut)).toLowerCase()}` : etat === "arrete" ? "Suivi arrêté" : "Suivi non démarré"].filter(Boolean).join(" · ")}
           </div>
         </div>
       </div>
       <Messages searchParams={searchParams} />
 
-      <div className={`alerte-dossier ${statut.code}`}>
+      {!["arrete", "attente"].includes(statut.code) && (<div className={`alerte-dossier ${statut.code}`}>
         <span className="ico"><Icone n={statut.code === "vert" ? "check" : "cardio"} size={22} /></span>
         <div>
           <b>{statut.code === "rouge" ? "Mesure très élevée ou symptômes" : LIBELLE_STATUT[statut.code]}</b>
           {dernierMsg}
         </div>
-      </div>
+      </div>)}
 
       <section className="carte bloc-suivi" aria-label="Suivi du patient">
         {etat === "actif" ? (
@@ -124,7 +123,7 @@ export default async function DossierPatient({ params, searchParams }) {
 
       <div className="grille-2 dossier-cols" data-on={onglet}>
         <div className="pile">
-          <section className="carte" data-t="resume">
+          <section className="carte dc-evol" data-t="resume">
             <div className="carte-tete">
               <h2>Évolution de la tension</h2>
               <Periode base={`/medecin/${id}`} courante={per} />
@@ -132,36 +131,29 @@ export default async function DossierPatient({ params, searchParams }) {
             <Courbe mesures={[...mesures].reverse()} seuils={p} rouge marqueurs={changements} />
           </section>
 
-          <section className="carte" data-t="mesures">
-            <h2 style={{ marginBottom: 6 }}>Historique des mesures</h2>
-            {mesures.length === 0 ? (
-              <p className="vide">Aucune mesure sur cette période.</p>
-            ) : (
-              <div className="defil">
-                <table className="table-hist">
-                  <thead>
-                    <tr><th>Date</th><th>Tension</th><th>Niveau</th><th>Pouls</th><th>Traitement</th><th>Symptômes</th></tr>
-                  </thead>
-                  <tbody>
-                    {mesures.map((m) => (
-                      <tr key={m.id}>
-                        <td className="doux" data-l="Date">{dateRelative(m.mesure_le)}</td>
-                        <td data-l="Tension"><b>{m.systole}/{m.diastole}</b></td>
-                        <td data-l="Niveau"><span className={`badge badge-${m.niveau}`}>{LIBELLE_NIVEAU[m.niveau]}</span></td>
-                        <td data-l="Pouls">{m.pouls ?? "—"}</td>
-                        <td data-l="Traitement">{m.traitement_pris ? "Pris" : "Non noté"}</td>
-                        <td data-l="Symptômes">{m.symptomes || "—"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+          <section className="carte dossier-info dc-dossier" data-t="resume">
+            <h2>Dossier</h2>
+            <p><b>Antécédents</b>{p.antecedents || "non renseignés"}</p>
+            <p><b>Traitements habituels</b>{p.traitements || "non renseignés"}</p>
+            {changements.length > 0 && (
+              <p><b>Changements de traitement</b>{[...changements].reverse().slice(0, 4).map((c) => `${dateIso(c.jour)} : ${c.description}`).join(" · ")}</p>
             )}
+            <form action={changerTraitement} className="form-traitement">
+              <input type="hidden" name="patient_id" value={id} />
+              <label htmlFor="debut">Nouveau traitement ou changement</label>
+              <div className="deux">
+                <div><label htmlFor="debut" className="champ-aide">À partir du</label><input id="debut" name="debut" type="date" required max={new Date().toISOString().slice(0, 10)} /></div>
+                <div><label htmlFor="description" className="champ-aide">Traitement (molécules, doses)</label><input id="description" name="description" type="text" maxLength={500} required placeholder="Amlodipine 5 mg" /></div>
+              </div>
+              <BoutonEnvoi attente="Enregistrement…" className="btn btn-contour btn-bloc" style={{ marginTop: 10 }}>Enregistrer le changement</BoutonEnvoi>
+            </form>
+            <p><b>Poids et taille</b>{p.poids_kg && p.taille_cm ? `${Number(p.poids_kg)} kg · ${p.taille_cm} cm · IMC ${String(valImc).replace(".", ",")} (${categorieImc(valImc).toLowerCase()})` : "non renseignés par le patient"}</p>
           </section>
+
         </div>
 
         <div className="pile">
-          <section className="carte" id="conseil" data-t="conseils">
+          <section className="carte dc-conseil" id="conseil" data-t="conseils">
             <h2>Envoyer un conseil</h2>
             <form action={envoyerConseil}>
               <input type="hidden" name="patient_id" value={id} />
@@ -182,7 +174,7 @@ export default async function DossierPatient({ params, searchParams }) {
             )}
           </section>
 
-          <section className="carte" data-t="conseils">
+          <section className="carte dc-seuils" data-t="conseils">
             <h2>Seuils d'alerte</h2>
             <p className="champ-aide" style={{ margin: "4px 0 0" }}>Valeurs par défaut à valider avec le cardiologue.</p>
             <form action={modifierSeuils}>
@@ -197,26 +189,7 @@ export default async function DossierPatient({ params, searchParams }) {
             </form>
           </section>
 
-          <section className="carte dossier-info" data-t="resume">
-            <h2>Dossier</h2>
-            <p><b>Antécédents</b>{p.antecedents || "non renseignés"}</p>
-            <p><b>Traitements habituels</b>{p.traitements || "non renseignés"}</p>
-            {changements.length > 0 && (
-              <p><b>Changements de traitement</b>{[...changements].reverse().slice(0, 4).map((c) => `${dateIso(c.jour)} : ${c.description}`).join(" · ")}</p>
-            )}
-            <form action={changerTraitement} className="form-traitement">
-              <input type="hidden" name="patient_id" value={id} />
-              <label htmlFor="debut">Nouveau traitement ou changement</label>
-              <div className="deux">
-                <div><label htmlFor="debut" className="champ-aide">À partir du</label><input id="debut" name="debut" type="date" required max={new Date().toISOString().slice(0, 10)} /></div>
-                <div><label htmlFor="description" className="champ-aide">Traitement (molécules, doses)</label><input id="description" name="description" type="text" maxLength={500} required placeholder="Amlodipine 5 mg le matin" /></div>
-              </div>
-              <BoutonEnvoi attente="Enregistrement…" className="btn btn-contour btn-bloc" style={{ marginTop: 10 }}>Enregistrer le changement</BoutonEnvoi>
-            </form>
-            <p><b>Poids et taille</b>{p.poids_kg && p.taille_cm ? `${Number(p.poids_kg)} kg · ${p.taille_cm} cm · IMC ${String(valImc).replace(".", ",")} (${categorieImc(valImc).toLowerCase()})` : "non renseignés par le patient"}</p>
-          </section>
-
-          <section className="carte" data-t="bilans">
+          <section className="carte dc-bilans" data-t="bilans">
             <h2>Bilans biologiques</h2>
             {bilans.length === 0 ? <p className="vide" style={{ margin: "8px 0" }}>Aucun bilan enregistré.</p> : (
               <div className="defil">
@@ -247,6 +220,32 @@ export default async function DossierPatient({ params, searchParams }) {
             </form>
           </section>
         </div>
+        <section className="carte dc-hist" data-t="mesures">
+            <h2 style={{ marginBottom: 6 }}>Historique des mesures</h2>
+            {mesures.length === 0 ? (
+              <p className="vide">Aucune mesure sur cette période.</p>
+            ) : (
+              <div className="defil">
+                <table className="table-hist">
+                  <thead>
+                    <tr><th>Date</th><th>Tension</th><th>Niveau</th><th>Pouls</th><th>Traitement</th><th>Symptômes</th></tr>
+                  </thead>
+                  <tbody>
+                    {mesures.map((m) => (
+                      <tr key={m.id}>
+                        <td className="doux" data-l="Date">{dateRelative(m.mesure_le)}</td>
+                        <td data-l="Tension"><b>{m.systole}/{m.diastole}</b></td>
+                        <td data-l="Niveau"><span className={`badge badge-${m.niveau}`}>{LIBELLE_NIVEAU[m.niveau]}</span></td>
+                        <td data-l="Pouls">{m.pouls ?? "—"}</td>
+                        <td data-l="Traitement">{m.traitement_pris ? "Pris" : "Non noté"}</td>
+                        <td data-l="Symptômes">{m.symptomes || "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
       </div>
     </>
   );

@@ -1484,3 +1484,19 @@ input:not([type]) { width: 100%; min-height: 52px; padding: 12px 16px; font: inh
   .defi:not(.defi-fait) { background: linear-gradient(135deg, #0a5cb8, #0a3f86); backdrop-filter: none; }
 }
 .defi-fait .defi-ecg { opacity: .12; }
+
+/* ---------- ajustements Aurore ---------- */
+.coque-contenu::before, .coque-contenu:has(.defi)::before { height: var(--bande, 215px); border-radius: 0 0 30px 30px; }
+@media (min-width: 900px) { .coque-contenu::before, .coque-contenu:has(.defi)::before { height: var(--bande, 200px); } }
+.entete-page .badge { box-shadow: none; }
+.alerte-dossier { box-shadow: 0 10px 26px rgba(10, 60, 120, .1); }
+.kpi-zero { background: #eef3f9 !important; color: #8aa0b6 !important; }
+.kpi-zero b, .kpi-zero span { color: #8aa0b6 !important; }
+.menu-lateral .nav-item { font-weight: 600; }
+.menu-lateral .nav-item.on { font-weight: 800; }
+.lateral .pastille { top: -7px; right: -13px; }
+@media (min-width: 900px) {
+  .dossier-cols { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .dossier-cols > .dc-hist { grid-column: 1 / -1; }
+}
+.kpis[data-bande] { margin-bottom: 40px; }
