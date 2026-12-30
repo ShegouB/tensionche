@@ -80,9 +80,9 @@ export default function AccueilMobile() {
           <Link href="/login" className="btn btn-contour btn-grand btn-bloc">J'ai déjà un compte</Link>
         </div>
         <div className="am-pied">
-          <Link href="/verifier"><Icone n="gauge" size={18} /> Vérifier ma tension</Link>
+          <Link href="/verifier"><Icone n="ecg" size={18} /> Vérifier ma tension</Link>
           <span aria-hidden="true" />
-          <Link href="/login"><Icone n="user" size={18} /> Espace médecin</Link>
+          <Link href="/login"><Icone n="steth" size={18} /> Espace médecin</Link>
         </div>
       </div>
     </div>
