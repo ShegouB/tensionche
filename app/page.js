@@ -51,11 +51,9 @@ export default async function Accueil() {
           <div className="site-conteneur">
             <div className="hero-grille">
               <div>
-                <span className="s-pastille anim" style={{ "--d": "0ms" }}>Programme MedIA · Médecine et IA</span>
+                <span className="s-pastille anim" style={{ "--d": "0ms" }}><Icone n="shield" size={16} /> Suivi de l'hypertension avec votre médecin</span>
                 <h1 className="anim" style={{ "--d": "80ms" }}>Ma tension, suivie de près.<em>Même entre deux consultations.</em></h1>
-                <p className="chapeau anim" style={{ "--d": "180ms" }}>
-                  TensionTché relie le patient hypertendu à son médecin : le patient mesure chez lui et saisit en quelques secondes, le médecin voit d'abord ceux qui ont besoin d'une action.
-                </p>
+                <p className="chapeau anim" style={{ "--d": "180ms" }}>Mesurez, comprenez, partagez avec votre médecin.</p>
                 <div className="btns anim" style={{ "--d": "280ms" }}>
                   <Link href="/register" className="btn btn-blanc btn-grand">Créer mon compte patient <Icone n="arrow" size={20} /></Link>
                   <Link href="/verifier" className="btn btn-fantome btn-grand">Vérifier ma tension</Link>

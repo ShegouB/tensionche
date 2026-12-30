@@ -6,8 +6,6 @@ import Marque from "./Marque.js";
 
 const LIENS = [
   ["comment", "Comment ça marche"],
-  ["essai", "Essayer"],
-  ["application", "L'application"],
   ["medecins", "Médecins"],
   ["projet", "Le projet"],
 ];
