@@ -113,7 +113,7 @@ export default async function AccueilPatient({ searchParams }) {
 
       <section className="carte">
         <div className="carte-tete">
-          <h2>Mon évolution</h2>
+          <h2 className="h-ico"><i><Icone n="hist" size={19} /></i>Mon évolution</h2>
           <Periode base="/patient" courante={p} />
         </div>
         <Courbe mesures={[...mesures].reverse()} seuils={patient} marqueurs={await listerChangements(user.id)} />
@@ -124,7 +124,7 @@ export default async function AccueilPatient({ searchParams }) {
       <div className="grille-2">
         <section className="carte derniere">
           <div className="carte-tete">
-            <span className="doux" style={{ fontWeight: 700, fontSize: ".9rem" }}>Dernière mesure</span>
+            <span className="h-ico doux" style={{ fontWeight: 700, fontSize: ".95rem" }}><i><Icone n="cardio" size={19} /></i>Dernière mesure</span>
             {derniere && <span className={`badge badge-${derniere.niveau}`}>{LIBELLE_NIVEAU[derniere.niveau]}</span>}
           </div>
           {derniere ? (

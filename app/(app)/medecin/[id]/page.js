@@ -125,7 +125,7 @@ export default async function DossierPatient({ params, searchParams }) {
         <div className="pile">
           <section className="carte dc-evol" data-t="resume">
             <div className="carte-tete">
-              <h2>Évolution de la tension</h2>
+              <h2 className="h-ico"><i><Icone n="hist" size={19} /></i>Évolution de la tension</h2>
               <Periode base={`/medecin/${id}`} courante={per} />
             </div>
             <Courbe mesures={[...mesures].reverse()} seuils={p} rouge marqueurs={changements} />
@@ -135,7 +135,7 @@ export default async function DossierPatient({ params, searchParams }) {
 
         <div className="pile">
           <section className="carte dc-conseil" id="conseil" data-t="conseils">
-            <h2>Envoyer un conseil</h2>
+            <h2 className="h-ico"><i><Icone n="msg" size={19} /></i>Envoyer un conseil</h2>
             <form action={envoyerConseil}>
               <input type="hidden" name="patient_id" value={id} />
               <label htmlFor="texte" className="sr">Votre conseil au patient</label>
@@ -156,7 +156,7 @@ export default async function DossierPatient({ params, searchParams }) {
           </section>
 
           <section className="carte dc-seuils" data-t="conseils">
-            <h2>Seuils d'alerte</h2>
+            <h2 className="h-ico"><i><Icone n="shield" size={19} /></i>Seuils d'alerte</h2>
             <p className="champ-aide" style={{ margin: "4px 0 0" }}>Valeurs par défaut à valider avec le cardiologue.</p>
             <form action={modifierSeuils}>
               <input type="hidden" name="patient_id" value={id} />
@@ -171,7 +171,7 @@ export default async function DossierPatient({ params, searchParams }) {
           </section>
 
           <section className="carte dossier-info dc-dossier" data-t="resume">
-            <h2>Dossier</h2>
+            <h2 className="h-ico"><i><Icone n="user" size={19} /></i>Dossier</h2>
             <p><b>Antécédents</b>{p.antecedents || "non renseignés"}</p>
             <p><b>Traitements habituels</b>{p.traitements || "non renseignés"}</p>
             {changements.length > 0 && (
@@ -190,7 +190,7 @@ export default async function DossierPatient({ params, searchParams }) {
           </section>
 
           <section className="carte dc-bilans" data-t="bilans">
-            <h2>Bilans biologiques</h2>
+            <h2 className="h-ico"><i><Icone n="check" size={19} /></i>Bilans biologiques</h2>
             {bilans.length === 0 ? <p className="vide" style={{ margin: "8px 0" }}>Aucun bilan enregistré.</p> : (
               <div className="defil">
                 <table className="table-hist">
@@ -221,7 +221,7 @@ export default async function DossierPatient({ params, searchParams }) {
           </section>
         </div>
         <section className="carte dc-hist" data-t="mesures">
-            <h2 style={{ marginBottom: 6 }}>Historique des mesures</h2>
+            <h2 className="h-ico" style={{ marginBottom: 6 }}><i><Icone n="hist" size={19} /></i>Historique des mesures</h2>
             {mesures.length === 0 ? (
               <p className="vide">Aucune mesure sur cette période.</p>
             ) : (
