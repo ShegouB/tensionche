@@ -1383,3 +1383,36 @@ input:not([type]) { width: 100%; min-height: 52px; padding: 12px 16px; font: inh
 .s-hero .flottant { background: rgba(6,34,74,.82); color: #fff; border: 1px solid rgba(255,255,255,.3); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 18px 40px rgba(3,20,50,.35); }
 .s-hero .flottant b { color: #fff; }
 @media (max-width: 1100px) { .site-nav nav { gap: 16px; } .site-nav nav a.nav-verif { padding: 7px 11px; } }
+
+/* jauge de niveau dans le résultat */
+.jauge-niv { position: relative; margin: 10px 0 12px; }
+.jauge-barres { display: flex; gap: 3px; border-radius: 5px; overflow: hidden; }
+.jauge-barres i { display: block; height: 8px; }
+.jauge-repere { position: absolute; top: -6px; width: 3px; height: 20px; margin-left: -1px; background: currentColor; border-radius: 2px; box-shadow: 0 0 0 3px rgba(255,255,255,.55); }
+.jauge-noms { display: flex; margin-top: 6px; }
+.jauge-noms span { display: block; text-align: center; font-size: .66rem; font-weight: 700; opacity: .75; }
+.retour-urgence .jauge-repere { background: #fff; }
+
+/* lieu de mesure : deux choix côte à côte, « à domicile » en premier */
+.vp-verre .choix-liste { grid-template-columns: 1fr 1fr; gap: 10px; }
+.vp-verre .choix { justify-content: center; text-align: center; padding: 14px 10px; min-height: 52px; }
+.vp-verre .choix .choix-nom { flex: none; font-size: .9rem; }
+.vp-verre .choix .coche { display: none; }
+.vp-verre .choix:nth-child(2) { order: -1; }
+
+/* Vérifier ma tension sur téléphone, comme la maquette */
+@media (max-width: 759px) {
+  .vp-nav .marque { display: none; }
+  .vp-nav { padding: 16px 18px; }
+  .vp-titre { text-align: left; padding: 14px 24px 20px; }
+  .vp-titre h1 { font-size: 2.1rem; }
+  .vp-long { display: none; }
+  .vp-clair .conditions { grid-template-columns: 1fr; gap: 12px; }
+  .vp-clair .conditions li { grid-template-columns: 92px 1fr; column-gap: 14px; align-items: center; background: #fff; }
+  .vp-clair .picto-cadre { grid-row: span 2; }
+  .vp-clair .conditions b, .vp-clair .conditions span { grid-column: 2; }
+  .vp-verre .choix .choix-nom { font-size: .85rem; line-height: 1.25; }
+}
+.vp-verre .choix { padding: 12px 8px; min-width: 0; }
+.vp-verre .choix .choix-nom { flex: 1; min-width: 0; white-space: normal; text-align: center; }
+.jauge-noms span { font-size: .58rem; letter-spacing: -.01em; min-width: 0; }

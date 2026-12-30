@@ -16,6 +16,17 @@ const lire = (cle, defaut) => {
 const ecrire = (cle, v) => { try { localStorage.setItem(cle, JSON.stringify(v)); } catch {} };
 const quand = (t) => new Date(t).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 
+const POS_JAUGE = { normale: 17, elevee: 44, suspectee: 67, urgence: 89 };
+function Jauge({ code }) {
+  return (
+    <div className="jauge-niv" aria-hidden="true">
+      <div className="jauge-barres"><i style={{ flex: 3, background: "#34d399" }} /><i style={{ flex: 2, background: "#fbbf24" }} /><i style={{ flex: 2, background: "#fb923c" }} /><i style={{ flex: 2, background: "#ef4444" }} /></div>
+      <span className="jauge-repere" style={{ left: `${POS_JAUGE[code] ?? 17}%` }} />
+      <div className="jauge-noms"><span style={{ flex: 3 }}>Normale</span><span style={{ flex: 2 }}>Élevée</span><span style={{ flex: 2 }}>Suspectée</span><span style={{ flex: 2 }}>Urgence</span></div>
+    </div>
+  );
+}
+
 // Module de dépistage : fonctionne sans compte et sans connexion (le calcul se fait dans le navigateur).
 export default function Verificateur({ compact = false }) {
   const [sys, setSys] = useState("");
@@ -130,6 +141,7 @@ export default function Verificateur({ compact = false }) {
             <span className={`simu-ico ico-${res.couleur}`}><Icone n={res.couleur === "vert" ? "check" : "cardio"} size={22} w={2.4} /></span>
             <div>
               <b>{res.titre} · {res.systole}/{res.diastole} mmHg</b>
+              <Jauge code={res.code} />
               <span>{res.message}</span>
               {res.parSigne && <span>Vous avez signalé un signe d'alerte : cela suffit à déclencher l'alerte, quelle que soit la valeur mesurée.</span>}
               {res.code === "urgence" && <a className="btn-appel" href="tel:112">Appeler les urgences</a>}

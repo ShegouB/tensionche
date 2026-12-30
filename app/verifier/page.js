@@ -23,7 +23,7 @@ export default function Verifier() {
         </header>
         <div className="vp-titre">
           <h1>Vérifier ma tension</h1>
-          <p>Sans compte, en quelques secondes. Vos données restent sur cet appareil.</p>
+          <p>Sans compte, en quelques secondes.<span className="vp-long"> Vos données restent sur cet appareil.</span></p>
         </div>
         <div className="vp-verre-zone"><div className="verre vp-verre"><Verificateur /></div></div>
       </section>
