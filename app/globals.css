@@ -1541,3 +1541,19 @@ input:not([type]) { width: 100%; min-height: 52px; padding: 12px 16px; font: inh
 /* barre du bas et menu : verre aussi */
 @media (max-width: 899px) { .onglets { background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,.9); } }
 .coque .derniere .h-ico { color: var(--nuit); }
+
+/* tuiles de statut : verre blanc givré, lisible sur l'aurore */
+.coque .kpi, .coque .kpi-rouge, .coque .kpi-orange, .coque .kpi-relance, .coque .kpi-vert, .coque .kpi-zero {
+  background: rgba(255,255,255,.82) !important; color: var(--nuit) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
+  border: 1px solid rgba(255,255,255,.95); box-shadow: 0 14px 30px rgba(6,34,74,.22), inset 0 1px 0 #fff; }
+.coque .kpi b, .coque .kpi-zero b { color: var(--nuit) !important; font-size: 1.9rem; }
+.coque .kpi span, .coque .kpi-zero span { color: #3f566e !important; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+.coque .kpi span::before { content: ""; width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--k, #94a3b8); box-shadow: 0 0 0 4px var(--kf, rgba(148,163,184,.22)); }
+.coque .kpi-rouge { --k: #ef4444; --kf: rgba(239,68,68,.2); }
+.coque .kpi-orange { --k: #f59e0b; --kf: rgba(245,158,11,.22); }
+.coque .kpi-relance { --k: #64748b; --kf: rgba(100,116,139,.2); }
+.coque .kpi-vert { --k: #16a34a; --kf: rgba(22,163,74,.2); }
+.coque .kpi-zero b { color: #5b7189 !important; }
+.coque .kpi-zero span::before { background: #b4c2d3; box-shadow: 0 0 0 4px rgba(148,163,184,.18); }
+@media (max-width: 599px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .coque .kpi { padding: 12px 14px; } .coque .kpi b { font-size: 1.6rem; } }
