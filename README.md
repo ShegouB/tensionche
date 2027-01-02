@@ -400,3 +400,7 @@ TensionTché est un outil de **suivi et d'aide à la décision**. Il ne pose pas
 ## Écrans connectés (design « Aurore »)
 
 L'application connectée reprend le style du site public : en-tête en dégradé aurore, cartes blanches sur fond bleu très clair, menu latéral bleu sur ordinateur, barre du bas flottante sur téléphone. Les styles sont à la fin de `app/globals.css` (section « direction Aurore »). L'accueil patient et l'historique sont en deux colonnes sur ordinateur (classes `acc-grille`, `acc-col`). L'historique affiche aussi le dernier conseil du médecin.
+
+## Notifications hors ligne
+
+Quand l'appareil est hors ligne à l'heure d'envoi, le service de notification (Google, Apple) garde le message et le remet à la reconnexion, pendant 6 heures pour un rappel de mesure et 24 heures pour les autres notifications (`lib/notifier.js`). Si plusieurs rappels s'accumulent, seul le dernier est remis. Au-delà de cette durée, la notification reste visible dans l'application. Enregistrer une mesure demande toujours une connexion.
